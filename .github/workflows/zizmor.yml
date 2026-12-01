@@ -37,3 +37,6 @@ jobs:
           # '# zizmor: ignore[<audit>]' comment saying why
           advanced-security: false
           annotations: true
+          # A file zizmor cannot parse fails the job, rather than being skipped with a warning and
+          # going unaudited
+          strict-collection: true

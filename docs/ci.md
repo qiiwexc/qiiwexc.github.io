@@ -28,7 +28,8 @@ Actions are pinned by full commit SHA with the version in a trailing comment
 - `zizmor.yml` runs [zizmor](https://docs.zizmor.sh/) security analysis whenever files under
   `.github/` change. Its findings are annotations on the run and the pull request, and any of
   them fails the job. A finding accepted on purpose is suppressed where it occurs, with a
-  `# zizmor: ignore[<audit>]` comment saying why.
+  `# zizmor: ignore[<audit>]` comment saying why. A file zizmor cannot parse fails the job too
+  (`strict-collection`), as it would otherwise be skipped with a warning and go unaudited.
 
 ## A bad release
 
