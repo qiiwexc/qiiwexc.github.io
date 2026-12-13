@@ -54,12 +54,12 @@
     },
     {
         "name":  "Ventoy",
-        "version":  "v1.1.18",
+        "version":  "v1.1.19",
         "source":  "GitHub",
         "opensPullRequest":  true,
         "mode":  "releases",
         "repository":  "ventoy/Ventoy",
-        "sha256":  "082c478e8c432e1ac653899fcf50e3a4077a2851bc6112b5ddd30545962164a9"
+        "sha256":  "08c5b2ffabcb81da89eb24fc3607842cb58ada3ee67579f16682208aef685b00"
     },
     {
         "name":  "Rufus",
@@ -97,12 +97,12 @@
     },
     {
         "name":  "CPU-Z",
-        "version":  "3.02",
+        "version":  "3.02.1",
         "source":  "URL",
         "opensPullRequest":  true,
         "url":  "https://cpuid.com/softwares/cpu-z.html",
         "regex":  "\u003cdiv class=\"version\"[^\u003e]*\u003e\u003cspan[^\u003e]*\u003eCPU-Z (.*?)\u003c/span\u003e\u003c/div\u003e",
-        "sha256":  "faf62f6e883056a40f291bf9f3f348f51a2ab339d0a512f4724fdae964f35d8b"
+        "sha256":  "eed42dab7b8bd8a9b27ab7aedf4ab14d313bd6c9bbeed370b2eb0555b34faf18"
     },
     {
         "name":  "Office Installer",
@@ -112,7 +112,7 @@
     },
     {
         "name":  "Pester",
-        "version":  "6.2.0",
+        "version":  "6.3.0",
         "source":  "GitHub",
         "opensPullRequest":  true,
         "mode":  "releases",
