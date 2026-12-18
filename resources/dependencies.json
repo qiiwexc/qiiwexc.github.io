@@ -45,12 +45,12 @@
     },
     {
         "name":  "Win11Debloat",
-        "version":  "2026.10.30",
+        "version":  "2026.12.09",
         "source":  "GitHub",
         "opensPullRequest":  true,
         "mode":  "releases",
         "repository":  "Raphire/Win11Debloat",
-        "sha256":  "6830bf501d2740c3317133ac0ecdc2a3ab80ed7f6c83e7f0f20dc66afbf758a7"
+        "sha256":  "6bf14f2dbb1a243ced370064f99a7f5505a5b31f05c7e9903611e475d0e2ed45"
     },
     {
         "name":  "Ventoy",
