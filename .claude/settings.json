@@ -1,6 +1,7 @@
 {
   "autoContinueAtUsageLimit": true,
   "env": {
-    "CLAUDE_CODE_ENABLE_TODO_TOOLS": "1"
+    "CLAUDE_CODE_ENABLE_TODO_TOOLS": "1",
+    "CLAUDE_CODE_USE_POWERSHELL_TOOL": "1"
   }
 }
