@@ -88,11 +88,9 @@ Describe 'Get-ThemeColors' {
 
     It 'Should keep log text readable in the <Theme> theme: <Key>' -ForEach @(
         @{ Theme = 'light'; Key = 'LogFgColor' }
-        @{ Theme = 'light'; Key = 'LogInfoColor' }
         @{ Theme = 'light'; Key = 'LogWarnColor' }
         @{ Theme = 'light'; Key = 'LogErrorColor' }
         @{ Theme = 'dark'; Key = 'LogFgColor' }
-        @{ Theme = 'dark'; Key = 'LogInfoColor' }
         @{ Theme = 'dark'; Key = 'LogWarnColor' }
         @{ Theme = 'dark'; Key = 'LogErrorColor' }
     ) {

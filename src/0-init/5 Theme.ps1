@@ -107,7 +107,6 @@ function Get-HighContrastColors {
         TitleBarHoverTextColor   = $HighlightText
         LogBgColor               = $Window
         LogFgColor               = $WindowText
-        LogInfoColor             = $WindowText
         LogWarnColor             = $WindowText
         LogErrorColor            = $WindowText
         AccentColor              = $Highlight
@@ -160,7 +159,6 @@ function Get-ThemeColors {
                 TitleBarHoverTextColor   = '#000000'
                 LogBgColor               = '#ffffff'
                 LogFgColor               = '#000000'
-                LogInfoColor             = '#0067c0'
                 # Windows' own caution colour for text on a light background, 5.2:1 on white
                 LogWarnColor             = '#9d5d00'
                 LogErrorColor            = '#c42b1c'
@@ -197,7 +195,6 @@ function Get-ThemeColors {
                 TitleBarHoverTextColor   = '#ffffff'
                 LogBgColor               = '#0c0c0c'
                 LogFgColor               = '#cccccc'
-                LogInfoColor             = '#4fc3f7'
                 LogWarnColor             = '#ffb74d'
                 LogErrorColor            = '#ef5350'
             }
