@@ -16,7 +16,9 @@ BeforeAll {
         Set-Variable -Option Constant LinePatterns ([String[]]@(
                 '^$',
                 '^;',
-                '^\[-?HKEY_(CURRENT_USER|LOCAL_MACHINE|CLASSES_ROOT|USERS|CURRENT_CONFIG)(\\[^\]]+)?\]$',
+                '^\[-?HKEY_(CURRENT_USER|CLASSES_ROOT|USERS|CURRENT_CONFIG)(\\[^\]]+)?\]$',
+                # Windows lets no program create a key directly under this one
+                '^\[-?HKEY_LOCAL_MACHINE\\(SOFTWARE|SYSTEM)\\[^\]]+\]$',
                 '^("([^"\\]|\\.)*"|@)=(-|"([^"\\]|\\.)*"|dword:[0-9a-fA-F]{8}|hex(\([0-9a-fA-F]\))?:([0-9a-fA-F]{2}(,[0-9a-fA-F]{2})*,?)?)\s*(;.*)?$',
                 '^("([^"\\]|\\.)*"|@)=hex(\([0-9a-fA-F]\))?:([0-9a-fA-F]{2},)+\s*\\$'
             ))
@@ -63,6 +65,7 @@ Describe 'Get-InvalidRegLines' {
         @{ Line = 'Name=dword:00000001' }
         @{ Line = '"Name"="Unterminated' }
         @{ Line = '[HKEY_CURENT_USER\Software\Test]' }
+        @{ Line = '[HKEY_LOCAL_MACHINE\Local Settings\Software\Test]' }
         @{ Line = '{CONFIG_PERSONALIZATION}' }
     ) {
         Get-InvalidRegLines @($Line) | Should -BeExactly "1: $Line"
