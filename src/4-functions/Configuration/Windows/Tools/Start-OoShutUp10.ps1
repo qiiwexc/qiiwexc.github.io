@@ -32,10 +32,7 @@ function Start-OoShutUp10 {
             Set-Variable -Option Constant Configuration ([String]$CONFIG_OOSHUTUP10_BASE)
         }
 
-        # O&O ShutUp10++ parses only CRLF line endings, while the embedded copy has LF, the line ending of the
-        # repository. Written the way the tool exports it: CRLF, UTF-8 without a byte order mark
-        Set-Variable -Option Constant ConfigBytes ([Byte[]][Text.UTF8Encoding]::new($False).GetBytes(($Configuration -replace '\r?\n', "`r`n")))
-        Set-Content $ConfigFile $ConfigBytes -Encoding Byte -ErrorAction Stop
+        Write-Utf8File $ConfigFile $Configuration
 
         if ($Execute -and $Silent) {
             $Params = $ConfigFile

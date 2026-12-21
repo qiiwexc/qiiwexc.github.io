@@ -4,6 +4,7 @@ BeforeAll {
     . "$PSScriptRoot\..\..\App lifecycle\Logger.ps1"
     . "$PSScriptRoot\..\..\Common\Backup-File.ps1"
     . "$PSScriptRoot\..\..\Common\Start-FromShell.ps1"
+    . "$PSScriptRoot\..\..\Common\Write-Utf8File.ps1"
     . "$PSScriptRoot\Get-AppExecutablePath.ps1"
     . "$PSScriptRoot\Merge-JsonObject.ps1"
     . "$PSScriptRoot\Stop-ProcessIfRunning.ps1"
@@ -38,7 +39,7 @@ Describe 'Update-BrowserConfiguration' {
         Mock Get-Content { return $TestExistingConfig }
         Mock Merge-JsonObject { return $TestUpdatedConfigObject }
         Mock Backup-File {}
-        Mock Set-Content {}
+        Mock Write-Utf8File {}
         Mock Out-Success {}
     }
 
@@ -69,12 +70,10 @@ Describe 'Update-BrowserConfiguration' {
         }
         Should -Invoke Backup-File -Exactly 1
         Should -Invoke Backup-File -Exactly 1 -ParameterFilter { $Path -eq $TestPath }
-        Should -Invoke Set-Content -Exactly 1
-        Should -Invoke Set-Content -Exactly 1 -ParameterFilter {
+        Should -Invoke Write-Utf8File -Exactly 1
+        Should -Invoke Write-Utf8File -Exactly 1 -ParameterFilter {
             $Path -eq $TestPath -and
-            $Value -eq $TestUpdatedConfig -and
-            $Encoding -eq 'UTF8' -and
-            $NoNewline -eq $True
+            $Content -eq $TestUpdatedConfig
         }
         Should -Invoke Out-Success -Exactly 1
     }
@@ -84,7 +83,7 @@ Describe 'Update-BrowserConfiguration' {
 
         { Update-BrowserConfiguration $TestAppName $TestProcessName $TestContent $TestPath } | Should -Throw $TestException
 
-        Should -Invoke Set-Content -Exactly 0
+        Should -Invoke Write-Utf8File -Exactly 0
         Should -Invoke Out-Success -Exactly 0
     }
 
@@ -114,12 +113,10 @@ Describe 'Update-BrowserConfiguration' {
             $Source.TEST_KEY_EXISTING -eq 'TEST_VALUE_EXISTING' -and
             $Extend.TEST_KEY_NEW -eq 'TEST_VALUE_NEW'
         }
-        Should -Invoke Set-Content -Exactly 1
-        Should -Invoke Set-Content -Exactly 1 -ParameterFilter {
+        Should -Invoke Write-Utf8File -Exactly 1
+        Should -Invoke Write-Utf8File -Exactly 1 -ParameterFilter {
             $Path -eq $TestPath -and
-            $Value -eq $TestUpdatedConfig -and
-            $Encoding -eq 'UTF8' -and
-            $NoNewline -eq $True
+            $Content -eq $TestUpdatedConfig
         }
         Should -Invoke Out-Success -Exactly 1
     }
@@ -135,7 +132,7 @@ Describe 'Update-BrowserConfiguration' {
         Should -Invoke Start-Sleep -Exactly 0
         Should -Invoke Get-Content -Exactly 0
         Should -Invoke Merge-JsonObject -Exactly 0
-        Should -Invoke Set-Content -Exactly 0
+        Should -Invoke Write-Utf8File -Exactly 0
         Should -Invoke Out-Success -Exactly 0
     }
 
@@ -150,7 +147,7 @@ Describe 'Update-BrowserConfiguration' {
         Should -Invoke Start-Sleep -Exactly 0
         Should -Invoke Get-Content -Exactly 0
         Should -Invoke Merge-JsonObject -Exactly 0
-        Should -Invoke Set-Content -Exactly 0
+        Should -Invoke Write-Utf8File -Exactly 0
         Should -Invoke Out-Success -Exactly 0
     }
 
@@ -166,7 +163,7 @@ Describe 'Update-BrowserConfiguration' {
         Should -Invoke Start-FromShell -Exactly 0
         Should -Invoke Start-Sleep -Exactly 0
         Should -Invoke Get-Content -Exactly 0
-        Should -Invoke Set-Content -Exactly 0
+        Should -Invoke Write-Utf8File -Exactly 0
         Should -Invoke Out-Success -Exactly 0
     }
 
@@ -183,7 +180,7 @@ Describe 'Update-BrowserConfiguration' {
         Should -Invoke Start-Sleep -Exactly 0
         Should -Invoke Get-Content -Exactly 0
         Should -Invoke Merge-JsonObject -Exactly 0
-        Should -Invoke Set-Content -Exactly 0
+        Should -Invoke Write-Utf8File -Exactly 0
         Should -Invoke Out-Success -Exactly 0
     }
 
@@ -198,7 +195,7 @@ Describe 'Update-BrowserConfiguration' {
         Should -Invoke Start-Sleep -Exactly 0
         Should -Invoke Get-Content -Exactly 1
         Should -Invoke Merge-JsonObject -Exactly 0
-        Should -Invoke Set-Content -Exactly 0
+        Should -Invoke Write-Utf8File -Exactly 0
         Should -Invoke Out-Success -Exactly 0
     }
 
@@ -213,12 +210,12 @@ Describe 'Update-BrowserConfiguration' {
         Should -Invoke Start-Sleep -Exactly 0
         Should -Invoke Get-Content -Exactly 1
         Should -Invoke Merge-JsonObject -Exactly 1
-        Should -Invoke Set-Content -Exactly 0
+        Should -Invoke Write-Utf8File -Exactly 0
         Should -Invoke Out-Success -Exactly 0
     }
 
-    It 'Should handle Set-Content failure' {
-        Mock Set-Content { throw $TestException }
+    It 'Should handle Write-Utf8File failure' {
+        Mock Write-Utf8File { throw $TestException }
 
         { Update-BrowserConfiguration $TestAppName $TestProcessName $TestContent $TestPath } | Should -Throw $TestException
 
@@ -228,7 +225,7 @@ Describe 'Update-BrowserConfiguration' {
         Should -Invoke Start-Sleep -Exactly 0
         Should -Invoke Get-Content -Exactly 1
         Should -Invoke Merge-JsonObject -Exactly 1
-        Should -Invoke Set-Content -Exactly 1
+        Should -Invoke Write-Utf8File -Exactly 1
         Should -Invoke Out-Success -Exactly 0
     }
 }

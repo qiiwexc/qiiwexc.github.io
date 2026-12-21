@@ -4,6 +4,7 @@ BeforeAll {
     . "$PSScriptRoot\..\..\..\Common\Network.ps1"
     . "$PSScriptRoot\..\..\..\Common\New-Directory.ps1"
     . "$PSScriptRoot\..\..\..\Common\Start-DownloadUnzipAndRun.ps1"
+    . "$PSScriptRoot\..\..\..\Common\Write-Utf8File.ps1"
     . "$PSScriptRoot\Assertions.ps1"
     . "$PSScriptRoot\..\..\..\App lifecycle\Logger.ps1"
 
@@ -11,11 +12,8 @@ BeforeAll {
 
     Set-Variable -Option Constant PATH_OOSHUTUP10 ([String]'TEST_PATH_OOSHUTUP10')
     Set-Variable -Option Constant PATH_WORKING_DIR ([String]'TEST_PATH_WORKING_DIR')
-    # LF line endings and a non-ASCII character, as the build embeds the file
-    Set-Variable -Option Constant CONFIG_OOSHUTUP10_BASE ([String]"TEST_LINE_1`nTEST_LINE_2 $([Char]0xA9)`n")
-    Set-Variable -Option Constant TestConfigBytes ([Byte[]](0x54, 0x45, 0x53, 0x54, 0x5F, 0x4C, 0x49, 0x4E, 0x45, 0x5F, 0x31, 0x0D, 0x0A, 0x54, 0x45, 0x53, 0x54, 0x5F, 0x4C, 0x49, 0x4E, 0x45, 0x5F, 0x32, 0x20, 0xC2, 0xA9, 0x0D, 0x0A))
-    Set-Variable -Option Constant CONFIG_OOSHUTUP10_PERSONALIZATION ([String]"TEST_PERSONALIZATION_LINE`n")
-    Set-Variable -Option Constant TestPersonalizationConfigBytes ([Byte[]][Text.Encoding]::ASCII.GetBytes("TEST_PERSONALIZATION_LINE`r`n"))
+    Set-Variable -Option Constant CONFIG_OOSHUTUP10_BASE ([String]'TEST_CONFIG_BASE')
+    Set-Variable -Option Constant CONFIG_OOSHUTUP10_PERSONALIZATION ([String]'TEST_CONFIG_PERSONALIZATION')
 
     Set-Variable -Option Constant TestDownloadUrl ([String]'{URL_OOSHUTUP10}')
     Set-Variable -Option Constant TestFileName ([String]'OOSU10.exe')
@@ -28,7 +26,7 @@ Describe 'Start-OoShutUp10' {
         Mock Write-LogInfo {}
         Mock Test-WindowsDebloatIsRunning {}
         Mock New-Directory {}
-        Mock Set-Content {}
+        Mock Write-Utf8File {}
         Mock Start-DownloadUnzipAndRun {}
         Mock Write-LogWarning {}
     }
@@ -39,11 +37,10 @@ Describe 'Start-OoShutUp10' {
         Should -Invoke Test-WindowsDebloatIsRunning -Exactly 1
         Should -Invoke New-Directory -Exactly 1
         Should -Invoke New-Directory -Exactly 1 -ParameterFilter { $Path -eq $PATH_WORKING_DIR }
-        Should -Invoke Set-Content -Exactly 1
-        Should -Invoke Set-Content -Exactly 1 -ParameterFilter {
+        Should -Invoke Write-Utf8File -Exactly 1
+        Should -Invoke Write-Utf8File -Exactly 1 -ParameterFilter {
             $Path -eq "$PATH_WORKING_DIR\$TestConfigFileName" -and
-            $Encoding -eq 'Byte' -and
-            ($Value -join ',') -eq ($TestConfigBytes -join ',')
+            $Content -eq $CONFIG_OOSHUTUP10_BASE
         }
         Should -Invoke Write-LogWarning -Exactly 0
         Should -Invoke Start-DownloadUnzipAndRun -Exactly 1
@@ -62,11 +59,10 @@ Describe 'Start-OoShutUp10' {
         Should -Invoke Test-WindowsDebloatIsRunning -Exactly 1
         Should -Invoke New-Directory -Exactly 1
         Should -Invoke New-Directory -Exactly 1 -ParameterFilter { $Path -eq $PATH_OOSHUTUP10 }
-        Should -Invoke Set-Content -Exactly 1
-        Should -Invoke Set-Content -Exactly 1 -ParameterFilter {
+        Should -Invoke Write-Utf8File -Exactly 1
+        Should -Invoke Write-Utf8File -Exactly 1 -ParameterFilter {
             $Path -eq "$PATH_OOSHUTUP10\$TestConfigFileName" -and
-            $Encoding -eq 'Byte' -and
-            ($Value -join ',') -eq ($TestConfigBytes -join ',')
+            $Content -eq $CONFIG_OOSHUTUP10_BASE
         }
         Should -Invoke Write-LogWarning -Exactly 0
         Should -Invoke Start-DownloadUnzipAndRun -Exactly 1
@@ -84,7 +80,7 @@ Describe 'Start-OoShutUp10' {
 
         Should -Invoke Test-WindowsDebloatIsRunning -Exactly 1
         Should -Invoke New-Directory -Exactly 1
-        Should -Invoke Set-Content -Exactly 1
+        Should -Invoke Write-Utf8File -Exactly 1
         Should -Invoke Write-LogWarning -Exactly 0
         Should -Invoke Start-DownloadUnzipAndRun -Exactly 1
         Should -Invoke Start-DownloadUnzipAndRun -Exactly 1 -ParameterFilter {
@@ -99,11 +95,10 @@ Describe 'Start-OoShutUp10' {
     It 'Should write the personalization configuration' {
         Start-OoShutUp10 -Personalization
 
-        Should -Invoke Set-Content -Exactly 1
-        Should -Invoke Set-Content -Exactly 1 -ParameterFilter {
+        Should -Invoke Write-Utf8File -Exactly 1
+        Should -Invoke Write-Utf8File -Exactly 1 -ParameterFilter {
             $Path -eq "$PATH_WORKING_DIR\$TestConfigFileName" -and
-            $Encoding -eq 'Byte' -and
-            ($Value -join ',') -eq ($TestPersonalizationConfigBytes -join ',')
+            $Content -eq $CONFIG_OOSHUTUP10_PERSONALIZATION
         }
         Should -Invoke Write-LogWarning -Exactly 0
         Should -Invoke Start-DownloadUnzipAndRun -Exactly 1
@@ -117,11 +112,10 @@ Describe 'Start-OoShutUp10' {
         Start-OoShutUp10 -Execute -Personalization -Silent
 
         Should -Invoke New-Directory -Exactly 1 -ParameterFilter { $Path -eq $PATH_OOSHUTUP10 }
-        Should -Invoke Set-Content -Exactly 1
-        Should -Invoke Set-Content -Exactly 1 -ParameterFilter {
+        Should -Invoke Write-Utf8File -Exactly 1
+        Should -Invoke Write-Utf8File -Exactly 1 -ParameterFilter {
             $Path -eq "$PATH_OOSHUTUP10\$TestConfigFileName" -and
-            $Encoding -eq 'Byte' -and
-            ($Value -join ',') -eq ($TestPersonalizationConfigBytes -join ',')
+            $Content -eq $CONFIG_OOSHUTUP10_PERSONALIZATION
         }
         Should -Invoke Write-LogWarning -Exactly 0
         Should -Invoke Start-DownloadUnzipAndRun -Exactly 1
@@ -139,7 +133,7 @@ Describe 'Start-OoShutUp10' {
         Should -Invoke Test-WindowsDebloatIsRunning -Exactly 1
         Should -Invoke Write-LogWarning -Exactly 2
         Should -Invoke New-Directory -Exactly 0
-        Should -Invoke Set-Content -Exactly 0
+        Should -Invoke Write-Utf8File -Exactly 0
         Should -Invoke Start-DownloadUnzipAndRun -Exactly 0
     }
 
@@ -150,7 +144,7 @@ Describe 'Start-OoShutUp10' {
 
         Should -Invoke Test-WindowsDebloatIsRunning -Exactly 1
         Should -Invoke New-Directory -Exactly 0
-        Should -Invoke Set-Content -Exactly 0
+        Should -Invoke Write-Utf8File -Exactly 0
         Should -Invoke Write-LogWarning -Exactly 0
         Should -Invoke Start-DownloadUnzipAndRun -Exactly 0
     }
@@ -162,19 +156,19 @@ Describe 'Start-OoShutUp10' {
 
         Should -Invoke Test-WindowsDebloatIsRunning -Exactly 1
         Should -Invoke New-Directory -Exactly 1
-        Should -Invoke Set-Content -Exactly 0
+        Should -Invoke Write-Utf8File -Exactly 0
         Should -Invoke Write-LogWarning -Exactly 1
         Should -Invoke Start-DownloadUnzipAndRun -Exactly 1
     }
 
-    It 'Should handle Set-Content failure' {
-        Mock Set-Content { throw $TestException }
+    It 'Should handle Write-Utf8File failure' {
+        Mock Write-Utf8File { throw $TestException }
 
         Start-OoShutUp10
 
         Should -Invoke Test-WindowsDebloatIsRunning -Exactly 1
         Should -Invoke New-Directory -Exactly 1
-        Should -Invoke Set-Content -Exactly 1
+        Should -Invoke Write-Utf8File -Exactly 1
         Should -Invoke Write-LogWarning -Exactly 1
         Should -Invoke Start-DownloadUnzipAndRun -Exactly 1
     }
@@ -186,7 +180,7 @@ Describe 'Start-OoShutUp10' {
 
         Should -Invoke Test-WindowsDebloatIsRunning -Exactly 1
         Should -Invoke New-Directory -Exactly 1
-        Should -Invoke Set-Content -Exactly 1
+        Should -Invoke Write-Utf8File -Exactly 1
         Should -Invoke Write-LogWarning -Exactly 0
         Should -Invoke Start-DownloadUnzipAndRun -Exactly 1
     }

@@ -48,7 +48,7 @@ function Update-BrowserConfiguration {
     # Merged rather than replaced, but rewritten whole: a profile the browser cannot read loses every setting in it
     Backup-File $Path ($LogIndentLevel + 1)
 
-    Set-Content $Path $UpdatedConfig -Encoding UTF8 -NoNewline -ErrorAction Stop
+    Write-Utf8File $Path $UpdatedConfig
 
     Out-Success $LogIndentLevel
 }
