@@ -3,7 +3,7 @@
 
 [HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile]
 "NetworkThrottlingIndex"=dword:FFFFFFFF
-"SystemResponsiveness"=dword:00000010
+"SystemResponsiveness"=dword:0000000A
 
 [HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Edge]
 "StartupBoostEnabled"=dword:00000000
@@ -25,8 +25,6 @@
 
 [HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters]
 "DefaultTTL"=dword:00000040
-"GlobalMaxTcpWindowSize"=dword:0000FFFF
 "MaxUserPort"=dword:0000FFFE
 "Tcp1323Opts"=dword:00000001
-"TcpMaxDupAcks"=dword:00000002
 "TCPTimedWaitDelay"=dword:0000001E
