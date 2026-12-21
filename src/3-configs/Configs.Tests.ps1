@@ -89,6 +89,35 @@ Describe 'Registry config <Name>' -ForEach $RegFiles {
     }
 }
 
+Describe 'Strict security config' {
+    BeforeAll {
+        # '<key>|<name>' for every value a .reg file sets
+        function Get-RegValueNames {
+            param(
+                [Parameter(Position = 0, Mandatory)][String]$Path
+            )
+
+            [String]$Key = ''
+            foreach ($Line in @(Get-Content -LiteralPath $Path -Encoding UTF8)) {
+                if ($Line -match '^\[(.+)\]$') {
+                    $Key = $Matches[1]
+                } elseif ($Line -match '^("[^"]+"|@)=') {
+                    "$Key|$($Matches[1])"
+                }
+            }
+        }
+    }
+
+    It 'Should hold nothing that the security config also sets, which applies by default and in the answer files' {
+        Set-Variable -Option Constant StrictValues ([String[]]@(Get-RegValueNames "$PSScriptRoot\Windows\Security strict.reg"))
+        Set-Variable -Option Constant DefaultValues ([String[]]@(Get-RegValueNames "$PSScriptRoot\Windows\Security.reg"))
+
+        $StrictValues | Should -Not -BeNullOrEmpty
+        $DefaultValues | Should -Not -BeNullOrEmpty
+        $StrictValues | Where-Object { $_ -in $DefaultValues } | Should -BeNullOrEmpty
+    }
+}
+
 Describe 'Config references' {
     It 'Should embed every config the app refers to' {
         # Non-script configs are embedded as CONFIG_<FILE NAME> by tools/build/New-PowerShellScript.ps1;

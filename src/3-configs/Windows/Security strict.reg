@@ -1,0 +1,16 @@
+; Settings that can break ordinary software, so they are applied only when asked for, and the answer files leave them out
+
+; Asks for consent every time a program uses a private key, which one that runs without a window cannot do
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Cryptography]
+"ForceKeyProtection"=dword:00000001
+
+; Stops every HTML application (.hta), which some installers still are
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Internet Explorer\HTA]
+"DisableHTMLApplication"=dword:00000001
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Policies\Microsoft\Cryptography]
+"ForceKeyProtection"=dword:00000001
+
+; Never loads a library from the current folder, where some old programs keep theirs
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager]
+"CWDIllegalInDLLSearch"=dword:ffffffff

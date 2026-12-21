@@ -11,6 +11,7 @@ Set-Variable -Option Constant APPS_CONFIGURATION_CHECKBOXES ([Hashtable]@{
 # The checkbox behind each of Set-WindowsConfiguration's parameters
 Set-Variable -Option Constant WINDOWS_CONFIGURATION_CHECKBOXES ([Hashtable]@{
         Security        = 'Config_WindowsSecurity'
+        StrictSecurity  = 'Config_WindowsStrictSecurity'
         Performance     = 'Config_WindowsPerformance'
         Baseline        = 'Config_WindowsBaseline'
         Annoyances      = 'Config_WindowsAnnoyances'
@@ -89,6 +90,7 @@ Set-Variable -Option Constant TAB_CONFIGURATION ([Hashtable]@{
                 Card  = 'Windows configuration'
                 Items = @(
                     @{ CheckBox = 'Improve security'; Name = 'Config_WindowsSecurity'; Checked = $True; OnClick = $WINDOWS_CONFIGURATION_ON_CLICK }
+                    @{ CheckBox = '+ Strict (may break apps)'; Name = 'Config_WindowsStrictSecurity'; OnClick = $WINDOWS_CONFIGURATION_ON_CLICK }
                     @{ CheckBox = 'Improve performance'; Name = 'Config_WindowsPerformance'; Checked = $True; OnClick = $WINDOWS_CONFIGURATION_ON_CLICK }
                     @{ CheckBox = 'Baseline configuration'; Name = 'Config_WindowsBaseline'; Checked = $True; OnClick = $WINDOWS_CONFIGURATION_ON_CLICK }
                     @{ CheckBox = 'Remove ads and annoyances'; Name = 'Config_WindowsAnnoyances'; Checked = $True; OnClick = $WINDOWS_CONFIGURATION_ON_CLICK }

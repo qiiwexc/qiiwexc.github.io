@@ -16,6 +16,7 @@ BeforeAll {
     . "$PSScriptRoot\Set-PersonalizationConfiguration.ps1"
     . "$PSScriptRoot\Set-PrivacyConfiguration.ps1"
     . "$PSScriptRoot\Set-SecurityConfiguration.ps1"
+    . "$PSScriptRoot\Set-StrictSecurityConfiguration.ps1"
 
     Add-Type -AssemblyName PresentationFramework
     Add-Type -AssemblyName PresentationCore
@@ -35,6 +36,7 @@ BeforeAll {
     Set-Variable -Option Constant TestCheckboxPrivacyChecked (New-TestCheckBox -IsChecked $True)
     Set-Variable -Option Constant TestCheckboxLocalizationChecked (New-TestCheckBox -IsChecked $True)
     Set-Variable -Option Constant TestCheckboxPersonalizationChecked (New-TestCheckBox -IsChecked $True)
+    Set-Variable -Option Constant TestCheckboxStrictSecurityChecked (New-TestCheckBox -IsChecked $True)
 
     Set-Variable -Option Constant TestCheckboxSecurityUnchecked (New-TestCheckBox -IsChecked $False)
     Set-Variable -Option Constant TestCheckboxPerformanceUnchecked (New-TestCheckBox -IsChecked $False)
@@ -43,6 +45,7 @@ BeforeAll {
     Set-Variable -Option Constant TestCheckboxPrivacyUnchecked (New-TestCheckBox -IsChecked $False)
     Set-Variable -Option Constant TestCheckboxLocalizationUnchecked (New-TestCheckBox -IsChecked $False)
     Set-Variable -Option Constant TestCheckboxPersonalizationUnchecked (New-TestCheckBox -IsChecked $False)
+    Set-Variable -Option Constant TestCheckboxStrictSecurityUnchecked (New-TestCheckBox -IsChecked $False)
 }
 
 Describe 'Set-WindowsConfiguration' {
@@ -61,6 +64,7 @@ Describe 'Set-WindowsConfiguration' {
         Mock Set-PersonalizationConfiguration {}
         Mock Set-PrivacyConfiguration {}
         Mock Set-SecurityConfiguration {}
+        Mock Set-StrictSecurityConfiguration {}
         Mock Write-ActivityCompleted {}
         Mock New-RestorePoint {}
         Mock Out-Failure {}
@@ -74,6 +78,7 @@ Describe 'Set-WindowsConfiguration' {
             $TestCheckboxPrivacyChecked `
             $TestCheckboxLocalizationChecked `
             $TestCheckboxPersonalizationChecked `
+            $TestCheckboxStrictSecurityChecked `
             -RestorePoint
 
         Should -Invoke Test-WindowsDebloatIsRunning -Exactly 1
@@ -84,6 +89,7 @@ Describe 'Set-WindowsConfiguration' {
         Should -Invoke Out-Failure -Exactly 0
         Should -Invoke Set-MalwareProtectionConfiguration -Exactly 1
         Should -Invoke Set-SecurityConfiguration -Exactly 1
+        Should -Invoke Set-StrictSecurityConfiguration -Exactly 1
         Should -Invoke Set-PowerSchemeConfiguration -Exactly 1
         Should -Invoke Set-PerformanceConfiguration -Exactly 1
         Should -Invoke Set-BaselineConfiguration -Exactly 1
@@ -101,12 +107,30 @@ Describe 'Set-WindowsConfiguration' {
             $TestCheckboxAnnoyancesUnchecked `
             $TestCheckboxPrivacyUnchecked `
             $TestCheckboxLocalizationUnchecked `
-            $TestCheckboxPersonalizationUnchecked
+            $TestCheckboxPersonalizationUnchecked `
+            $TestCheckboxStrictSecurityUnchecked
 
         Should -Invoke New-RestorePoint -Exactly 0
         Should -Invoke Write-LogWarning -Exactly 1
         Should -Invoke Write-LogWarning -Exactly 1 -ParameterFilter { $Message -match 'undone by hand' }
         Should -Invoke Set-SecurityConfiguration -Exactly 1
+        Should -Invoke Set-StrictSecurityConfiguration -Exactly 0
+        Should -Invoke Write-ActivityCompleted -Exactly 1
+    }
+
+    It 'Should apply the strict security configuration on its own' {
+        Set-WindowsConfiguration $TestCheckboxSecurityUnchecked `
+            $TestCheckboxPerformanceUnchecked `
+            $TestCheckboxBaselineUnchecked `
+            $TestCheckboxAnnoyancesUnchecked `
+            $TestCheckboxPrivacyUnchecked `
+            $TestCheckboxLocalizationUnchecked `
+            $TestCheckboxPersonalizationUnchecked `
+            $TestCheckboxStrictSecurityChecked `
+            -RestorePoint
+
+        Should -Invoke Set-SecurityConfiguration -Exactly 0
+        Should -Invoke Set-StrictSecurityConfiguration -Exactly 1
         Should -Invoke Write-ActivityCompleted -Exactly 1
     }
 
@@ -120,12 +144,14 @@ Describe 'Set-WindowsConfiguration' {
             $TestCheckboxPrivacyChecked `
             $TestCheckboxLocalizationChecked `
             $TestCheckboxPersonalizationChecked `
+            $TestCheckboxStrictSecurityChecked `
             -RestorePoint
 
         Should -Invoke New-RestorePoint -Exactly 1
         Should -Invoke Out-Failure -Exactly 1 -ParameterFilter { $Message -match "nothing was changed.*$TestException" }
         Should -Invoke Set-MalwareProtectionConfiguration -Exactly 0
         Should -Invoke Set-SecurityConfiguration -Exactly 0
+        Should -Invoke Set-StrictSecurityConfiguration -Exactly 0
         Should -Invoke Set-PowerSchemeConfiguration -Exactly 0
         Should -Invoke Set-PerformanceConfiguration -Exactly 0
         Should -Invoke Set-BaselineConfiguration -Exactly 0
@@ -144,6 +170,7 @@ Describe 'Set-WindowsConfiguration' {
             $TestCheckboxPrivacyUnchecked `
             $TestCheckboxLocalizationUnchecked `
             $TestCheckboxPersonalizationUnchecked `
+            $TestCheckboxStrictSecurityUnchecked `
             -RestorePoint
 
         Should -Invoke Test-WindowsDebloatIsRunning -Exactly 1
@@ -152,6 +179,7 @@ Describe 'Set-WindowsConfiguration' {
         Should -Invoke New-Activity -Exactly 1
         Should -Invoke Set-MalwareProtectionConfiguration -Exactly 0
         Should -Invoke Set-SecurityConfiguration -Exactly 0
+        Should -Invoke Set-StrictSecurityConfiguration -Exactly 0
         Should -Invoke Set-PowerSchemeConfiguration -Exactly 0
         Should -Invoke Set-PerformanceConfiguration -Exactly 0
         Should -Invoke Set-BaselineConfiguration -Exactly 0
@@ -171,7 +199,8 @@ Describe 'Set-WindowsConfiguration' {
             $TestCheckboxAnnoyancesChecked `
             $TestCheckboxPrivacyChecked `
             $TestCheckboxLocalizationChecked `
-            $TestCheckboxPersonalizationChecked
+            $TestCheckboxPersonalizationChecked `
+            $TestCheckboxStrictSecurityChecked
 
         Should -Invoke Test-WindowsDebloatIsRunning -Exactly 1
         Should -Invoke Test-OOShutUp10IsRunning -Exactly 0
@@ -179,6 +208,7 @@ Describe 'Set-WindowsConfiguration' {
         Should -Invoke New-Activity -Exactly 0
         Should -Invoke Set-MalwareProtectionConfiguration -Exactly 0
         Should -Invoke Set-SecurityConfiguration -Exactly 0
+        Should -Invoke Set-StrictSecurityConfiguration -Exactly 0
         Should -Invoke Set-PowerSchemeConfiguration -Exactly 0
         Should -Invoke Set-PerformanceConfiguration -Exactly 0
         Should -Invoke Set-BaselineConfiguration -Exactly 0
@@ -198,7 +228,8 @@ Describe 'Set-WindowsConfiguration' {
             $TestCheckboxAnnoyancesChecked `
             $TestCheckboxPrivacyChecked `
             $TestCheckboxLocalizationChecked `
-            $TestCheckboxPersonalizationChecked
+            $TestCheckboxPersonalizationChecked `
+            $TestCheckboxStrictSecurityChecked
 
         Should -Invoke Test-WindowsDebloatIsRunning -Exactly 1
         Should -Invoke Test-OOShutUp10IsRunning -Exactly 1
@@ -206,6 +237,7 @@ Describe 'Set-WindowsConfiguration' {
         Should -Invoke New-Activity -Exactly 0
         Should -Invoke Set-MalwareProtectionConfiguration -Exactly 0
         Should -Invoke Set-SecurityConfiguration -Exactly 0
+        Should -Invoke Set-StrictSecurityConfiguration -Exactly 0
         Should -Invoke Set-PowerSchemeConfiguration -Exactly 0
         Should -Invoke Set-PerformanceConfiguration -Exactly 0
         Should -Invoke Set-BaselineConfiguration -Exactly 0
@@ -226,6 +258,7 @@ Describe 'Set-WindowsConfiguration' {
                 $TestCheckboxPrivacyUnchecked `
                 $TestCheckboxLocalizationUnchecked `
                 $TestCheckboxPersonalizationUnchecked `
+                $TestCheckboxStrictSecurityUnchecked `
                 -RestorePoint
         } | Should -Throw $TestException
 
@@ -235,6 +268,7 @@ Describe 'Set-WindowsConfiguration' {
         Should -Invoke New-Activity -Exactly 0
         Should -Invoke Set-MalwareProtectionConfiguration -Exactly 0
         Should -Invoke Set-SecurityConfiguration -Exactly 0
+        Should -Invoke Set-StrictSecurityConfiguration -Exactly 0
         Should -Invoke Set-PowerSchemeConfiguration -Exactly 0
         Should -Invoke Set-PerformanceConfiguration -Exactly 0
         Should -Invoke Set-BaselineConfiguration -Exactly 0
@@ -255,6 +289,7 @@ Describe 'Set-WindowsConfiguration' {
                 $TestCheckboxPrivacyUnchecked `
                 $TestCheckboxLocalizationUnchecked `
                 $TestCheckboxPersonalizationUnchecked `
+                $TestCheckboxStrictSecurityUnchecked `
                 -RestorePoint
         } | Should -Throw $TestException
 
@@ -264,6 +299,7 @@ Describe 'Set-WindowsConfiguration' {
         Should -Invoke New-Activity -Exactly 0
         Should -Invoke Set-MalwareProtectionConfiguration -Exactly 0
         Should -Invoke Set-SecurityConfiguration -Exactly 0
+        Should -Invoke Set-StrictSecurityConfiguration -Exactly 0
         Should -Invoke Set-PowerSchemeConfiguration -Exactly 0
         Should -Invoke Set-PerformanceConfiguration -Exactly 0
         Should -Invoke Set-BaselineConfiguration -Exactly 0
@@ -284,6 +320,7 @@ Describe 'Set-WindowsConfiguration' {
                 $TestCheckboxPrivacyUnchecked `
                 $TestCheckboxLocalizationUnchecked `
                 $TestCheckboxPersonalizationUnchecked `
+                $TestCheckboxStrictSecurityUnchecked `
                 -RestorePoint
         } | Should -Throw $TestException
 
@@ -293,6 +330,7 @@ Describe 'Set-WindowsConfiguration' {
         Should -Invoke New-Activity -Exactly 1
         Should -Invoke Set-MalwareProtectionConfiguration -Exactly 0
         Should -Invoke Set-SecurityConfiguration -Exactly 0
+        Should -Invoke Set-StrictSecurityConfiguration -Exactly 0
         Should -Invoke Set-PowerSchemeConfiguration -Exactly 0
         Should -Invoke Set-PerformanceConfiguration -Exactly 0
         Should -Invoke Set-BaselineConfiguration -Exactly 1
@@ -313,6 +351,7 @@ Describe 'Set-WindowsConfiguration' {
                 $TestCheckboxPrivacyChecked `
                 $TestCheckboxLocalizationUnchecked `
                 $TestCheckboxPersonalizationUnchecked `
+                $TestCheckboxStrictSecurityUnchecked `
                 -RestorePoint
         } | Should -Throw $TestException
 
@@ -322,6 +361,7 @@ Describe 'Set-WindowsConfiguration' {
         Should -Invoke New-Activity -Exactly 1
         Should -Invoke Set-MalwareProtectionConfiguration -Exactly 0
         Should -Invoke Set-SecurityConfiguration -Exactly 0
+        Should -Invoke Set-StrictSecurityConfiguration -Exactly 0
         Should -Invoke Set-PowerSchemeConfiguration -Exactly 0
         Should -Invoke Set-PerformanceConfiguration -Exactly 0
         Should -Invoke Set-BaselineConfiguration -Exactly 0
@@ -342,6 +382,7 @@ Describe 'Set-WindowsConfiguration' {
                 $TestCheckboxPrivacyUnchecked `
                 $TestCheckboxLocalizationChecked `
                 $TestCheckboxPersonalizationUnchecked `
+                $TestCheckboxStrictSecurityUnchecked `
                 -RestorePoint
         } | Should -Throw $TestException
 
@@ -351,6 +392,7 @@ Describe 'Set-WindowsConfiguration' {
         Should -Invoke New-Activity -Exactly 1
         Should -Invoke Set-MalwareProtectionConfiguration -Exactly 0
         Should -Invoke Set-SecurityConfiguration -Exactly 0
+        Should -Invoke Set-StrictSecurityConfiguration -Exactly 0
         Should -Invoke Set-PowerSchemeConfiguration -Exactly 0
         Should -Invoke Set-PerformanceConfiguration -Exactly 0
         Should -Invoke Set-BaselineConfiguration -Exactly 0
@@ -371,6 +413,7 @@ Describe 'Set-WindowsConfiguration' {
                 $TestCheckboxPrivacyUnchecked `
                 $TestCheckboxLocalizationUnchecked `
                 $TestCheckboxPersonalizationChecked `
+                $TestCheckboxStrictSecurityUnchecked `
                 -RestorePoint
         } | Should -Throw $TestException
 
@@ -380,6 +423,7 @@ Describe 'Set-WindowsConfiguration' {
         Should -Invoke New-Activity -Exactly 1
         Should -Invoke Set-MalwareProtectionConfiguration -Exactly 0
         Should -Invoke Set-SecurityConfiguration -Exactly 0
+        Should -Invoke Set-StrictSecurityConfiguration -Exactly 0
         Should -Invoke Set-PowerSchemeConfiguration -Exactly 0
         Should -Invoke Set-PerformanceConfiguration -Exactly 0
         Should -Invoke Set-BaselineConfiguration -Exactly 0

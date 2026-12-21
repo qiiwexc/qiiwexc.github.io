@@ -7,6 +7,7 @@ function Set-WindowsConfiguration {
         [Parameter(Position = 4, Mandatory)][Object]$Privacy,
         [Parameter(Position = 5, Mandatory)][Object]$Localization,
         [Parameter(Position = 6, Mandatory)][Object]$Personalization,
+        [Parameter(Position = 7, Mandatory)][Object]$StrictSecurity,
         [Switch]$RestorePoint
     )
 
@@ -44,6 +45,11 @@ function Set-WindowsConfiguration {
 
         Write-ActivityProgress 20 'Applying Windows security configuration...'
         Set-SecurityConfiguration
+    }
+
+    if ($StrictSecurity.IsChecked) {
+        Write-ActivityProgress 25 'Applying strict Windows security configuration...'
+        Set-StrictSecurityConfiguration
     }
 
     if ($Performance.IsChecked) {
