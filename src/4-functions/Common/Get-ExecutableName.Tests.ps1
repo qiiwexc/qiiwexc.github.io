@@ -3,30 +3,16 @@ BeforeAll {
 }
 
 Describe 'Get-ExecutableName' {
-    BeforeEach {
-        [Bool]$OS_64_BIT = $True
-    }
-
     It 'Should return default executable name for unknown zip file' {
         Get-ExecutableName 'SomeApp.zip' 'SomeApp' | Should -BeExactly 'SomeApp.exe'
     }
 
-    It 'Should return Office Installer executable on 64-bit OS' {
+    It 'Should return Office Installer executable' {
         Get-ExecutableName 'Office_Installer.zip' 'Office_Installer' | Should -BeExactly 'Office Installer.exe'
     }
 
-    It 'Should return Office Installer x86 executable on 32-bit OS' {
-        [Bool]$OS_64_BIT = $False
-        Get-ExecutableName 'Office_Installer.zip' 'Office_Installer' | Should -BeExactly 'Office Installer x86.exe'
-    }
-
-    It 'Should return CPU-Z x64 executable on 64-bit OS' {
+    It 'Should return 64-bit CPU-Z executable' {
         Get-ExecutableName 'cpu-z_1.2.3.zip' 'cpu-z_1.2.3' | Should -BeExactly 'cpu-z_1.2.3\cpuz_x64.exe'
-    }
-
-    It 'Should return CPU-Z x32 executable on 32-bit OS' {
-        [Bool]$OS_64_BIT = $False
-        Get-ExecutableName 'cpu-z_1.2.3.zip' 'cpu-z_1.2.3' | Should -BeExactly 'cpu-z_1.2.3\cpuz_x32.exe'
     }
 
     It 'Should return SDI_auto executable' {

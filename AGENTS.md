@@ -26,7 +26,8 @@ ask for it.
 
 ## Platform Constraints
 
-The app and the full build are **Windows-only** (WPF, BITS, registry, Windows PowerShell 5.1).
+The app and the full build are **Windows-only** (WPF, BITS, registry, Windows PowerShell 5.1), and
+the app refuses to start on anything but 64-bit Windows 10 or 11 (`src/0-init/3 Initialization.ps1`).
 CI runs on `windows-latest`. Source under `src/` and `tools/` targets **Windows PowerShell 5.1**,
 not PowerShell 7 — avoid PS7-only syntax such as `&&`/`||` chaining, the ternary operator (`?:`),
 the null-coalescing operators (`??`, `??=`), and `Get-Error`. On non-Windows hosts most of the

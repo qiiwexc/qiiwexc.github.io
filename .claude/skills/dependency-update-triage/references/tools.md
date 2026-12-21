@@ -44,9 +44,9 @@ deflate-compressed. Compare both with the previous version's.
 ## Snappy Driver Installer
 
 A live tool: `sdi.zip` holds `SDI_auto.bat`, which the app runs and which starts
-`SDI_x64_R<release>.exe`, or `SDI_R<release>.exe` on 32-bit Windows - the process names
-`Test-SdiIsRunning` matches. Every switch in `sdi.cfg` must still be listed in the archive's
-`command-line.htm`, and `-theme:` must name a file under `Tools/SDI/themes/`.
+`SDI_x64_R<release>.exe` - the process name `Test-SdiIsRunning` matches. Every switch
+in `sdi.cfg` must still be listed in the archive's `command-line.htm`, and `-theme:` must name a
+file under `Tools/SDI/themes/`.
 
 ## PSScriptAnalyzer and the one-rule-per-call linting
 

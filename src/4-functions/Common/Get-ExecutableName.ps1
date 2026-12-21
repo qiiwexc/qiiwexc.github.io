@@ -6,19 +6,10 @@ function Get-ExecutableName {
 
     switch -Wildcard ($ZipName) {
         'Office_Installer.zip' {
-            [String]$Suffix = ''
-            if (-not $OS_64_BIT) {
-                $Suffix = ' x86'
-            }
-            return "Office Installer$Suffix.exe"
+            return 'Office Installer.exe'
         }
         'cpu-z_*' {
-            if ($OS_64_BIT) {
-                Set-Variable -Option Constant Suffix ([String]'64')
-            } else {
-                Set-Variable -Option Constant Suffix ([String]'32')
-            }
-            return "$ExtractionDir\cpuz_x$Suffix.exe"
+            return "$ExtractionDir\cpuz_x64.exe"
         }
         'sdi.zip' {
             return "$ExtractionDir\SDI_auto.bat"

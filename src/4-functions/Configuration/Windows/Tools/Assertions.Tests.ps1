@@ -92,11 +92,7 @@ Describe 'Test-SdiIsRunning' {
         $Result.ProcessName | Should -BeExactly $TestProcess.ProcessName
 
         Should -Invoke Find-RunningProcesses -Exactly 1
-        Should -Invoke Find-RunningProcesses -Exactly 1 -ParameterFilter {
-            $ProcessNames.Count -eq 2 -and
-            $ProcessNames[0] -eq 'SDI_x64_R*' -and
-            $ProcessNames[1] -eq 'SDI_R*'
-        }
+        Should -Invoke Find-RunningProcesses -Exactly 1 -ParameterFilter { $ProcessNames -eq 'SDI_x64_R*' }
     }
 
     It 'Should return false if SDI is not running' {
