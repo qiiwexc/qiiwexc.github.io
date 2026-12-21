@@ -501,3 +501,78 @@ Describe 'New-UnattendedFile with the real template' {
         $Content | Should -Match 'VBoxGuestAdditions\.ps1'
     }
 }
+
+# The part of the first sign-in script that downloads the app, run as the published file has it
+Describe 'First sign-in download' {
+    BeforeAll {
+        Set-Variable -Option Constant Template ([String](Read-TextFile "$PSScriptRoot\..\..\templates\autounattend.xml"))
+        Set-Variable -Option Constant FirstLogonScript ([String][Net.WebUtility]::HtmlDecode([Regex]::Match($Template, 'unattend-0a\.ps1">\n([\s\S]*?)\t\t</File>').Groups[1].Value))
+
+        Set-Variable -Option Constant AppFile ([String]"$TestDrive\qiiwexc.bat")
+        Set-Variable -Option Constant AppContent ([String]'TEST_APP')
+        Set-Variable -Option Constant ReleasePage ([String]'https://github.com/qiiwexc/qiiwexc.github.io/releases/latest')
+
+        # From the first line about the download: those before it change the registry and delete setup files
+        [String]$DownloadScript = $FirstLogonScript.Substring($FirstLogonScript.IndexOf('Set-Variable -Option Constant BatchFileUrl'))
+        foreach ($Replacement in @(
+                @('$env:USERPROFILE\Desktop\qiiwexc.bat', $AppFile),
+                @('$env:TEMP\qiiwexc-SHA256SUMS.txt', "$TestDrive\sums.txt"),
+                @('[Void][Windows.Forms.MessageBox]::Show(', 'Show-TestMessage @(')
+            )) {
+            if (-not $DownloadScript.Contains($Replacement[0])) {
+                throw "The first sign-in script no longer contains '$($Replacement[0])'"
+            }
+            $DownloadScript = $DownloadScript.Replace($Replacement[0], $Replacement[1])
+        }
+        Set-Variable -Option Constant Download ([ScriptBlock]::Create($DownloadScript))
+
+        function Show-TestMessage {}
+
+        Mock Add-Type {}
+        Mock Start-Process {}
+        Mock Show-TestMessage {}
+        Mock Invoke-WebRequest { Set-Content -LiteralPath $OutFile $AppContent -NoNewline -Encoding Ascii } -ParameterFilter { $OutFile -eq $AppFile }
+    }
+
+    It 'Should start a download that matches its checksum' {
+        Mock Invoke-WebRequest { Set-Content -LiteralPath $OutFile "$((Get-FileHash $AppFile -Algorithm SHA256).Hash.ToLower())  qiiwexc.bat" } -ParameterFilter { $Uri -like '*SHA256SUMS.txt' }
+
+        & $Download
+
+        Test-Path $AppFile | Should -BeTrue
+        Should -Invoke Start-Process -Exactly 1
+        Should -Invoke Start-Process -Exactly 1 -ParameterFilter { $FilePath -eq $AppFile }
+        Should -Invoke Show-TestMessage -Exactly 0
+    }
+
+    It 'Should delete a download that fails its check, say so and open nothing, with <Name>' -ForEach @(
+        @{ Name = 'another checksum'; Sums = "$('0' * 64)  qiiwexc.bat" }
+        @{ Name = 'no checksum for it'; Sums = "$('0' * 64)  other.txt" }
+    ) {
+        Mock Invoke-WebRequest { Set-Content -LiteralPath $OutFile $Sums } -ParameterFilter { $Uri -like '*SHA256SUMS.txt' }
+
+        & $Download
+
+        Test-Path $AppFile | Should -BeFalse
+        Should -Invoke Start-Process -Exactly 0
+        Should -Invoke Show-TestMessage -Exactly 1
+    }
+
+    It 'Should open the release page when the download fails, and leave no unchecked file' {
+        Mock Invoke-WebRequest { throw $TestException } -ParameterFilter { $Uri -like '*SHA256SUMS.txt' }
+
+        & $Download
+
+        Test-Path $AppFile | Should -BeFalse
+        Should -Invoke Start-Process -Exactly 1
+        Should -Invoke Start-Process -Exactly 1 -ParameterFilter { $FilePath -eq $ReleasePage }
+        Should -Invoke Show-TestMessage -Exactly 0
+    }
+
+    # The generator's URL in the template's first comment is what the template is regenerated from
+    It 'Should be the script that the generator URL reproduces' {
+        Set-Variable -Option Constant UrlScript ([String][Net.WebUtility]::UrlDecode([Regex]::Match($Template, '&FirstLogonScript0=([^&]*)').Groups[1].Value))
+
+        $UrlScript.Replace("`r`n", "`n").Trim() | Should -BeExactly $FirstLogonScript.Trim()
+    }
+}
