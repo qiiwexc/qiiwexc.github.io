@@ -37,7 +37,7 @@ Describe 'Get-SystemInformation' {
         Mock Get-SignedInUser { return $TestAppUser }
         Mock Get-CimInstance { return $TestBaseBoard } -ParameterFilter { $ClassName -eq $TestBaseBoardClassName }
         Mock Get-CimInstance { return $TestBiosElement } -ParameterFilter { $ClassName -eq $TestBiosElementClassName }
-        Mock Get-ItemProperty { return @{ DisplayVersion = $TestDisplayVersion } } -ParameterFilter { $Path -eq $TestWindowsNtPath }
+        Mock Get-ItemProperty { return [PSCustomObject]@{ DisplayVersion = $TestDisplayVersion; ReleaseId = '2009' } } -ParameterFilter { $Path -eq $TestWindowsNtPath }
         Mock Get-ItemProperty { return @{ '(default)' = 'Word.Application.16' } } -ParameterFilter { $Path -eq $TestWordRegPath }
         Mock Test-Path { return $True } -ParameterFilter { $Path -eq $TestWordRegPath }
         Mock Test-Path { return $True } -ParameterFilter { $Path -eq $PATH_OFFICE_C2R_CLIENT_EXE }
@@ -55,6 +55,17 @@ Describe 'Get-SystemInformation' {
         Should -Invoke Write-LogInfo -Exactly 1 -ParameterFilter { $Message -eq "User: $TestAppUser" }
         Should -Invoke Get-SignedInUser -Exactly 1
         Should -Invoke Write-LogWarning -Exactly 0
+    }
+
+    It 'Should name the release <Expected> of <Case>' -ForEach @(
+        @{ Case = 'a current Windows'; Release = [PSCustomObject]@{ DisplayVersion = '24H2'; ReleaseId = '2009' }; Expected = '24H2' }
+        @{ Case = 'a Windows 10 before 20H2'; Release = [PSCustomObject]@{ ReleaseId = '1809' }; Expected = '1809' }
+    ) {
+        Mock Get-ItemProperty { return $Release } -ParameterFilter { $Path -eq $TestWindowsNtPath }
+
+        Get-SystemInformation
+
+        Should -Invoke Write-LogInfo -Exactly 1 -ParameterFilter { $Message -eq "OS release: v$Expected" }
     }
 
     It 'Should warn when the app runs as another user than the signed-in one' {

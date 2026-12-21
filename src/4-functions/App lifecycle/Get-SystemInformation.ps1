@@ -11,7 +11,14 @@ function Get-SystemInformation {
 
     Write-LogInfo "Operating system: $($OPERATING_SYSTEM.Caption)" $LogIndentLevel
 
-    Set-Variable -Option Constant WindowsRelease ([String](Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').DisplayVersion)
+    # Windows 10 before 20H2, LTSC 2019 among them, has no DisplayVersion: its release is in ReleaseId, which later ones
+    # keep at '2009'
+    Set-Variable -Option Constant CurrentVersion ([PSObject](Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' | Select-Object -Property DisplayVersion, ReleaseId))
+    if ($CurrentVersion.DisplayVersion) {
+        Set-Variable -Option Constant WindowsRelease ([String]$CurrentVersion.DisplayVersion)
+    } else {
+        Set-Variable -Option Constant WindowsRelease ([String]$CurrentVersion.ReleaseId)
+    }
 
     Write-LogInfo "OS release: v$WindowsRelease" $LogIndentLevel
     Write-LogInfo "Build number: $($OPERATING_SYSTEM.Version)" $LogIndentLevel
