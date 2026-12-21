@@ -72,7 +72,7 @@ function Start-ProgressBarReset {
 
     Set-Variable -Scope Script PROGRESSBAR_RESET_TIMER ([Windows.Threading.DispatcherTimer]::new())
     $script:PROGRESSBAR_RESET_TIMER.Interval = [TimeSpan]::FromSeconds(3)
-    $script:PROGRESSBAR_RESET_TIMER.Add_Tick( { Reset-ProgressBar } )
+    $script:PROGRESSBAR_RESET_TIMER.Add_Tick( { try { Reset-ProgressBar } catch { Write-UnhandledError $_ } } )
     $script:PROGRESSBAR_RESET_TIMER.Start()
 }
 

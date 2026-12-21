@@ -111,6 +111,31 @@ Describe 'Bundle' -Skip:($PSVersionTable.PSEdition -ne 'Desktop') {
         @($SystemCommands.Keys | Where-Object { $_ -notin $Called }) | Should -BeNullOrEmpty
     }
 
+    It 'Should call no function before the bundle has defined it' {
+        # What runs as the bundle loads can only call what is above it: a function in a later file does not exist yet
+        [Collections.Generic.HashSet[String]]$Defined = [Collections.Generic.HashSet[String]]::new([StringComparer]::OrdinalIgnoreCase)
+        [Collections.Generic.List[String]]$TooEarly = @()
+
+        foreach ($Ast in $BundleAsts) {
+            foreach ($Function in $Ast.FindAll({ $args[0] -is [Management.Automation.Language.FunctionDefinitionAst] }, $True)) {
+                [Void]$Defined.Add($Function.Name)
+            }
+
+            foreach ($Call in (Get-CommandCalls $Ast | Where-Object { -not $_.Dispatched })) {
+                $Parent = $Call.Command.Parent
+                while ($Parent -and $Parent -isnot [Management.Automation.Language.FunctionDefinitionAst] -and $Parent -isnot [Management.Automation.Language.ScriptBlockExpressionAst]) {
+                    $Parent = $Parent.Parent
+                }
+
+                if (-not $Parent -and $BundleFunctions.ContainsKey($Call.Name) -and -not $Defined.Contains($Call.Name)) {
+                    $TooEarly.Add("$($Call.Location) $($Call.Name)")
+                }
+            }
+        }
+
+        $TooEarly | Should -BeNullOrEmpty
+    }
+
     It 'Should pass nothing to a function that takes nothing, in the bundle or in its tests' {
         Set-Variable -Option Constant TestAsts ([Management.Automation.Language.ScriptBlockAst[]]@(
                 Get-ChildItem "$ProjectRoot\src" -Recurse -Filter '*.Tests.ps1' | ForEach-Object {

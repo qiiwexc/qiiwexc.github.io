@@ -6,6 +6,8 @@ foreach ($Tab in @($TAB_HOME, $TAB_INSTALLS, $TAB_CONFIGURATION, $TAB_DIAGNOSTIC
     New-Tab -TabControl $TAB_CONTROL -Definition $Tab -Checkboxes $CHECKBOXES -Buttons $BUTTONS
 }
 
+Add-UnhandledErrorHandler $FORM.Dispatcher
+
 # One copy at a time, settled before the window opens and the app empties its temp folder
 if (Enter-AppInstance) {
     try {

@@ -6,6 +6,7 @@ BeforeAll {
     . "$PSScriptRoot\..\App lifecycle\Logger.ps1"
     . "$PSScriptRoot\..\App lifecycle\Progressbar.ps1"
     . "$PSScriptRoot\..\App lifecycle\Set-Icon.ps1"
+    . "$PSScriptRoot\..\App lifecycle\UnhandledError.ps1"
 
     # Real stream records, as an async runspace produces them — from the logger and from elsewhere
     Set-Variable -Option Constant TestStreams ([PowerShell]::Create())
@@ -26,9 +27,9 @@ BeforeAll {
         )
 
         Set-Variable -Option Constant Streams ([PSCustomObject]@{
-                Information = [Collections.Generic.List[Management.Automation.InformationRecord]]::new()
-                Warning     = [Collections.Generic.List[Management.Automation.WarningRecord]]::new()
-                Error       = [Collections.Generic.List[Management.Automation.ErrorRecord]]::new()
+                Information = [Management.Automation.PSDataCollection[Management.Automation.InformationRecord]]::new()
+                Warning     = [Management.Automation.PSDataCollection[Management.Automation.WarningRecord]]::new()
+                Error       = [Management.Automation.PSDataCollection[Management.Automation.ErrorRecord]]::new()
             })
         Set-Variable -Option Constant MockPS ([PSCustomObject]@{
                 Streams             = $Streams
@@ -297,6 +298,41 @@ Describe 'An operation run for real' {
         Should -Invoke Write-LogInfo -Exactly 1 -ParameterFilter { $Message -eq 'Operation cancelled' }
         Should -Invoke Write-LogError -Exactly 0
     }
+
+    It 'Should give the button back when the operation cannot be started' {
+        Mock New-AsyncRunspace { throw 'TEST_FAILURE' }
+        Set-Variable -Option Constant Button ([Windows.Controls.Button]::new())
+        $Button.Content = 'TEST_BUTTON'
+        Register-AsyncButton $Button
+
+        { Start-AsyncOperation -Button $Button { } } | Should -Throw 'TEST_FAILURE'
+
+        $script:ASYNC.Running | Should -BeFalse
+        $Button.Content | Should -BeExactly 'TEST_BUTTON'
+        $Button.IsEnabled | Should -BeTrue
+        $Button.Resources.Count | Should -Be 0
+    }
+
+    It 'Should complete the operation even when forwarding one of its messages fails' {
+        Mock Write-FormLog { throw 'LOG_FAILURE' }
+
+        Start-AsyncOperation -OnComplete { $script:CompletionOutput.Add('CALLED') } { Write-Warning 'TEST_WARNING' }
+
+        Wait-AsyncOperation
+
+        $script:CompletionOutput | Should -BeExactly @('CALLED')
+        Should -Invoke Write-LogError -Exactly 1
+        Should -Invoke Write-LogError -Exactly 1 -ParameterFilter { $Message -match '^Unexpected error: .*LOG_FAILURE' }
+    }
+
+    It 'Should log the error of a completion handler, with the operation over' {
+        Start-AsyncOperation -OnComplete { throw 'TEST_FAILURE' } { }
+
+        Wait-AsyncOperation
+
+        Should -Invoke Write-LogError -Exactly 1
+        Should -Invoke Write-LogError -Exactly 1 -ParameterFilter { $Message -eq 'Unexpected error: TEST_FAILURE' }
+    }
 }
 
 Describe 'Test-LoggerRecord' {
@@ -432,6 +468,18 @@ Describe 'Complete-AsyncOperation' {
         Complete-AsyncOperation
 
         Should -Invoke Start-ProgressBarReset -Exactly 1
+    }
+
+    It 'Should be over even when reporting how it ended fails' {
+        Mock Write-LogInfo { throw 'LOG_FAILURE' }
+        $script:ASYNC.PS = New-TestAsyncPS -State 'Stopped'
+        Set-Variable -Option Constant Button (New-TestButton -Enabled $False)
+        $script:ASYNC_BUTTONS[$Button] = $True
+
+        { Complete-AsyncOperation } | Should -Throw 'LOG_FAILURE'
+
+        $script:ASYNC.Running | Should -BeFalse
+        $Button.IsEnabled | Should -BeTrue
     }
 
     It 'Should restore the buttons before the completion handler runs' {

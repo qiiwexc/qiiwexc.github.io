@@ -54,6 +54,10 @@ and every button given a `Name` into `$BUTTONS`.
   to the session's shell instead, which starts it as the signed-in user, unelevated. A local file
   goes that way only when the app runs as that user, because a standard user can elevate it with
   an administrator's credentials, and the shell's user then cannot read the app's temp folder.
+- An error that a handler lets out reaches `Add-UnhandledErrorHandler` (`UnhandledError.ps1`),
+  which logs it and keeps the window open; without it, the window would close without a word. The
+  tick of a `DispatcherTimer` catches its own errors and hands them to `Write-UnhandledError`, as
+  WPF does not start a timer again after a tick that failed.
 - Only one async operation runs at a time. `New-Tab` registers every button whose `Action`
   calls `Start-AsyncOperation` (`Register-AsyncButton`); while an operation runs, all of them
   are disabled except the one that started it, which turns into its Cancel button until the
