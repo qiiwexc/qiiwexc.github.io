@@ -361,7 +361,7 @@
                     <RowDefinition Height="180" />
                 </Grid.RowDefinitions>
 
-                <ProgressBar x:Name="ProgressBar" Grid.Row="0" Margin="0,0,0,4" />
+                <ProgressBar x:Name="ProgressBar" Grid.Row="0" Margin="0,0,0,4" AutomationProperties.Name="Progress" />
 
                 <!-- The log hides its caret, so with the focus in it, its border shows it instead -->
                 <Border Grid.Row="1"
@@ -380,6 +380,7 @@
                         </Style>
                     </Border.Style>
                     <RichTextBox x:Name="LogTextBox"
+                                 AutomationProperties.Name="Log"
                                  IsReadOnly="True"
                                  IsReadOnlyCaretVisible="False"
                                  Background="Transparent"

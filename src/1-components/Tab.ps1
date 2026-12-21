@@ -109,6 +109,8 @@ function New-Tab {
                 } else {
                     New-Button -Parent $Card -Text $Item['Button'] -Function $Item['Action'] -Disabled:([Bool]$Item['Disabled']) -Spaced:(-not $IsFirst)
                 }
+                # Tells a screen reader apart two buttons with the same text, such as 'Apply configuration'
+                [Windows.Automation.AutomationProperties]::SetHelpText($Button, $CardDefinition['Card'])
                 Add-LayoutButton -Button $Button -Definition $Item -Buttons $Buttons -Where $ButtonWhere
 
                 # A button's options join its 'Start after download' checkbox's centred group, if it has one
@@ -118,7 +120,7 @@ function New-Tab {
                 if ($Item['StartAfterDownload']) {
                     Assert-LayoutDefinition -Definition $Item['StartAfterDownload'] -Required @('Name') -Allowed @('OnClick') -Where "$ButtonWhere, 'StartAfterDownload'"
 
-                    [Windows.Controls.CheckBox]$StartCheckBox = New-CheckBoxRunAfterDownload $Card -Checked
+                    [Windows.Controls.CheckBox]$StartCheckBox = New-CheckBoxRunAfterDownload $Card $Item['Button'] -Checked
                     Add-LayoutCheckBox -CheckBox $StartCheckBox -Definition $Item['StartAfterDownload'] -Checkboxes $Checkboxes -Where "$ButtonWhere, 'StartAfterDownload'"
 
                     $OptionsPanel = $StartCheckBox.Parent
@@ -129,7 +131,7 @@ function New-Tab {
                     [String]$OptionWhere = "$ButtonWhere, option"
                     Assert-LayoutDefinition -Definition $Option -Required @('CheckBox', 'Name') -Allowed @('Tag', 'Checked', 'Disabled', 'OnClick') -Where $OptionWhere
 
-                    [Windows.Controls.CheckBox]$OptionCheckBox = New-CheckBox $OptionsPanel $Option['CheckBox'] -Tag ([String]$Option['Tag']) -Checked:([Bool]$Option['Checked']) -Disabled:([Bool]$Option['Disabled']) -Centered:$Centered
+                    [Windows.Controls.CheckBox]$OptionCheckBox = New-CheckBox $OptionsPanel $Option['CheckBox'] -ButtonText $Item['Button'] -Tag ([String]$Option['Tag']) -Checked:([Bool]$Option['Checked']) -Disabled:([Bool]$Option['Disabled']) -Centered:$Centered
                     Add-LayoutCheckBox -CheckBox $OptionCheckBox -Definition $Option -Checkboxes $Checkboxes -Where "$OptionWhere '$($Option['CheckBox'])'"
                 }
             }

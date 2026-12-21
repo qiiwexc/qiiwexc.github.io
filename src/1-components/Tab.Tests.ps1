@@ -71,6 +71,7 @@ Describe 'New-Tab' {
         $TabControl.Items[0].Header | Should -BeExactly 'TEST_TAB'
         [Windows.Controls.WrapPanel]$Page = $TabControl.Items[0].Content.Content
         @($Page.Children | ForEach-Object { $_.Child.Children[0].Text }) | Should -BeExactly @('FIRST', 'SECOND')
+        @($Page.Children | ForEach-Object { [Windows.Automation.AutomationProperties]::GetHelpText($_.Child.Children[1]) }) | Should -BeExactly @('FIRST', 'SECOND')
     }
 
     It 'Should set apart every button after the first item of its card' {
@@ -106,8 +107,10 @@ Describe 'New-Tab' {
         $Group.Children[0] | Should -BeExactly $Checkboxes['Start']
         $Group.Children[1] | Should -BeExactly $Checkboxes['Option']
         $Checkboxes['Start'].Content | Should -BeExactly 'Start after download'
+        [Windows.Automation.AutomationProperties]::GetName($Checkboxes['Start']) | Should -BeExactly 'Start after download: BUTTON'
         $Checkboxes['Start'].IsChecked | Should -BeTrue
         $Checkboxes['Option'].Margin | Should -Be ([Windows.Thickness]::new(0, 4, 0, 4))
+        [Windows.Automation.AutomationProperties]::GetName($Checkboxes['Option']) | Should -BeExactly 'OPTION: BUTTON'
     }
 
     It 'Should put the options of any other button in the card' {

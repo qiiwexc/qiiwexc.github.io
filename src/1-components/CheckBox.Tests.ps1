@@ -39,6 +39,13 @@ Describe 'New-CheckBox' {
         $Result.IsEnabled | Should -BeFalse
     }
 
+    It 'Should tell a screen reader which button it is an option of' {
+        Set-Variable -Option Constant Result ([Windows.Controls.CheckBox](New-CheckBox $Parent $TestText -ButtonText 'TEST_BUTTON'))
+
+        $Result.Content | Should -BeExactly $TestText
+        [Windows.Automation.AutomationProperties]::GetName($Result) | Should -BeExactly "${TestText}: TEST_BUTTON"
+    }
+
     It 'Should line up with a centred group' {
         Set-Variable -Option Constant Result ([Windows.Controls.CheckBox](New-CheckBox $Parent $TestText -Centered))
 

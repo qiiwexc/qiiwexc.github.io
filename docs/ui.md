@@ -71,6 +71,13 @@ and every button given a `Name` into `$BUTTONS`.
   click on the title bar. `Form.ps1` opens it for both (`ShowWindowMenu`): its Move and Size, then
   the arrow keys, are how the window is moved and resized without a mouse.
 
+## Accessibility
+
+- A screen reader reads a control out of its place in the window, so its name has to say what its
+  place shows. `New-Tab` names a button's options after the button (`Start after download: Rufus`)
+  and gives every button its card's title as help text; a control in `Form.ps1` without a text of
+  its own sets `AutomationProperties.Name`.
+
 ## Handlers and async operations
 
 - Handlers read checkboxes at click time (`$CHECKBOXES.StartVentoy.IsChecked`). A checkbox that

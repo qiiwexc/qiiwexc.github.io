@@ -1,6 +1,7 @@
 function New-CheckBoxRunAfterDownload {
     param(
         [Parameter(Position = 0, Mandatory)][Windows.Controls.Panel]$Parent,
+        [Parameter(Position = 1, Mandatory)][String]$ButtonText,
         [Switch]$Disabled,
         [Switch]$Checked
     )
@@ -11,7 +12,7 @@ function New-CheckBoxRunAfterDownload {
     $Panel.Margin = [Windows.Thickness]::new(0, 3, 0, 3)
     [void]$Parent.Children.Add($Panel)
 
-    Set-Variable -Option Constant CheckBox ([Windows.Controls.CheckBox](New-CheckBox $Panel 'Start after download' -Disabled:$Disabled -Checked:$Checked))
+    Set-Variable -Option Constant CheckBox ([Windows.Controls.CheckBox](New-CheckBox $Panel 'Start after download' -ButtonText $ButtonText -Disabled:$Disabled -Checked:$Checked))
     $CheckBox.Margin = [Windows.Thickness]::new(0, 0, 0, 2)
 
     return $CheckBox

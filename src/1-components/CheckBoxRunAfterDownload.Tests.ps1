@@ -20,7 +20,7 @@ Describe 'New-CheckBoxRunAfterDownload' {
     }
 
     It 'Should add a centred group holding the checkbox to its parent' {
-        Set-Variable -Option Constant Result ([Windows.Controls.CheckBox](New-CheckBoxRunAfterDownload $Parent -Disabled))
+        Set-Variable -Option Constant Result ([Windows.Controls.CheckBox](New-CheckBoxRunAfterDownload $Parent 'TEST_BUTTON' -Disabled))
 
         $Result.Content | Should -BeExactly 'Start after download'
         $Result.IsEnabled | Should -BeFalse
@@ -35,8 +35,14 @@ Describe 'New-CheckBoxRunAfterDownload' {
         $Result.Parent | Should -BeExactly $Group
     }
 
+    It 'Should tell a screen reader which button it belongs to' {
+        Set-Variable -Option Constant Result ([Windows.Controls.CheckBox](New-CheckBoxRunAfterDownload $Parent 'TEST_BUTTON'))
+
+        [Windows.Automation.AutomationProperties]::GetName($Result) | Should -BeExactly 'Start after download: TEST_BUTTON'
+    }
+
     It 'Should create a checked checkbox' {
-        Set-Variable -Option Constant Result ([Windows.Controls.CheckBox](New-CheckBoxRunAfterDownload $Parent -Checked))
+        Set-Variable -Option Constant Result ([Windows.Controls.CheckBox](New-CheckBoxRunAfterDownload $Parent 'TEST_BUTTON' -Checked))
 
         $Result.IsChecked | Should -BeTrue
         $Result.IsEnabled | Should -BeTrue
