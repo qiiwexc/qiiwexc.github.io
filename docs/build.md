@@ -47,6 +47,16 @@ comment reproduces it. After regenerating it, set the Unattend Generator's `vers
 `New-UnattendedBase` fails if something it rewrites (such as the `RemovePackage.ps1` package
 list) is gone, and `New-UnattendedFile.Tests.ps1` builds the real template end to end.
 
+## The launcher
+
+`build/qiiwexc.bat` is a batch header, written by `tools/build/New-BatchScript.ps1`, with the
+script below it. `cmd.exe` reads a batch file a line at a time, by its position in the file, and
+the self-updater replaces the file while the app that the header started is running. So the header
+exits on the line that starts the app, already read, and nothing before that exit may change in
+length while copies that lack it can still update to this one: they carry on reading at the
+position where they left off. The comment in `New-BatchScript.ps1` gives the position and says
+until when, and a test checks it.
+
 ## Template substitution
 
 `resources/urls.json` and `resources/dependencies.json` feed into `tools/build/Get-Config.ps1`

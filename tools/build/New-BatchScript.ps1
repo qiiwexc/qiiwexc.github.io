@@ -14,6 +14,12 @@ function New-BatchScript {
     # text, where an apostrophe (C:\Users\O'Brien) or a parenthesis would break the quoting.
     # The working directory is the folder of this file, not the current directory, which is
     # C:\Windows\System32 when the file is started with "Run as administrator".
+    # cmd reads the file as it goes, from where it left off, and the updater replaces it while the app runs. So nothing
+    # may be read once the app has exited: the exit is part of the block, which cmd has read as a whole by then. After
+    # an 'else' it runs for that branch only, and the line below it ends the other, dev mode, which never updates.
+    # MIGRATION: the launcher of v26.12.18 and older has no exit. Replaced by this one, it reads on from the byte after
+    # its own closing parenthesis and line break, where it finds ' exit /b'. So nothing before the exit may change in
+    # length until every installed copy has self-updated past v26.12.18; New-BatchScript.Tests.ps1 checks the position
     Set-Variable -Option Constant BatchLines (
         [String]("@echo off
 
@@ -27,7 +33,8 @@ if `"%~1`"==`"Debug`" (
     powershell -NoProfile -ExecutionPolicy Bypass -Command `"& `$env:psfile -WorkingDirectory `$env:workdir.TrimEnd('\') -DevMode`"
 ) else (
     powershell -NoProfile -ExecutionPolicy Bypass -Command `"& `$env:psfile -WorkingDirectory `$env:workdir.TrimEnd('\')`"
-)
+) & exit /b
+exit /b
 
 ::$($PowerShellLines.Replace("`n", "`n::"))"
         )

@@ -172,6 +172,32 @@ Describe 'New-BatchScript launcher' -Skip:([Environment]::OSVersion.Platform -ne
         Get-Content -LiteralPath $TextFile -Encoding UTF8 -Tail 1 | Should -BeExactly $NonAsciiText
     }
 
+    # What the updater does while the launcher waits for the app: it puts another file in the launcher's place. Every line
+    # of that file leaves a mark, so whatever part of it cmd went on to read would show
+    It 'Should run nothing of the file that replaces it while the app runs' {
+        Set-Variable -Option Constant StrayFile ([String]"$TestDrive\stray.txt")
+        Set-Variable -Option Constant ReplacedDir ([String]"$TestDrive\replaced")
+        Set-Variable -Option Constant ReplacingPayload ([String]"$ReplacedDir\payload.ps1")
+        $Null = New-Item -ItemType Directory $ReplacedDir
+
+        Set-Content -LiteralPath $ReplacingPayload -Encoding UTF8 -Value @(
+            'param([String]$WorkingDirectory, [Switch]$DevMode)'
+            "Set-Content -LiteralPath `$env:batfile -Encoding Ascii -Value (@('echo stray>>`"$StrayFile`"') * 200)"
+        )
+        New-BatchScript 'qiiwexc' $ReplacingPayload "$ReplacedDir\qiiwexc.bat" "$TestDrive\vm"
+
+        Start-Process cmd.exe -ArgumentList '/c', "$SetTempDir `"$ReplacedDir\qiiwexc.bat`"" -WorkingDirectory $TestDrive -Wait -WindowStyle Hidden
+
+        Get-Content -LiteralPath "$ReplacedDir\qiiwexc.bat" -TotalCount 1 | Should -BeLike 'echo stray*'
+        Test-Path -LiteralPath $StrayFile | Should -BeFalse
+    }
+    # The launcher of v26.12.18 and older reads on after the app exits, from byte 615: its header up to and with the line
+    # break after the closing parenthesis. It is this file by then, so what stands there has to end it
+    It 'Should end an older launcher that it replaces while the app runs' {
+        Set-Variable -Option Constant Header ([String][IO.File]::ReadAllText("$LauncherDir\qiiwexc.bat"))
+
+        $Header.Substring(615) | Should -BeLike " exit /b`r`n*"
+    }
     It 'Should be written with CRLF line endings and no byte order mark' {
         Set-Variable -Option Constant Bytes ([Byte[]][IO.File]::ReadAllBytes("$LauncherDir\qiiwexc.bat"))
         Set-Variable -Option Constant Text ([String][Text.UTF8Encoding]::new($False, $True).GetString($Bytes))
