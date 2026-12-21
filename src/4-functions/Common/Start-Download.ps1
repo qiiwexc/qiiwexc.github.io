@@ -35,6 +35,23 @@ function Test-FileSignature {
 }
 
 
+# Checks a download against everything given to check it with. One that does not pass is deleted, and the error thrown
+function Assert-Download {
+    param(
+        [Parameter(Position = 0, Mandatory)][String]$Path,
+        [String]$Sha256,
+        [String]$Signer
+    )
+
+    if ($Sha256) {
+        Test-FileChecksum $Path $Sha256
+    }
+    if ($Signer) {
+        Test-FileSignature $Path $Signer
+    }
+}
+
+
 # A job left behind keeps transferring in the background: one that does not complete is removed, whether it failed, BITS
 # gave up on it for now (TransientError, Suspended), or the operation was cancelled while it ran
 function Invoke-BitsDownload {
@@ -103,18 +120,11 @@ function Start-Download {
         # A pinned download whose URL does not name the version keeps its file name when the pin moves
         # on, so a previous copy that no longer passes is replaced (the check deletes it) rather than refused
         [Bool]$IsCurrent = $True
-        if ($Sha256 -or $Signer) {
-            try {
-                if ($Sha256) {
-                    Test-FileChecksum $SavePath $Sha256
-                }
-                if ($Signer) {
-                    Test-FileSignature $SavePath $Signer
-                }
-            } catch {
-                $IsCurrent = $False
-                Write-LogWarning 'Previous download does not pass verification, downloading it again'
-            }
+        try {
+            Assert-Download $SavePath -Sha256 $Sha256 -Signer $Signer
+        } catch {
+            $IsCurrent = $False
+            Write-LogWarning 'Previous download does not pass verification, downloading it again'
         }
 
         if ($IsCurrent) {
@@ -155,13 +165,22 @@ function Start-Download {
                 }
             }
 
+            # The timeout is for the server to answer: a file that then takes longer to arrive is not cut off
             if (-not $UseBits) {
-                Invoke-WebRequest -Uri $URL -OutFile $TempPath -UseBasicParsing -ErrorAction Stop
+                Invoke-WebRequest -Uri $URL -OutFile $TempPath -UseBasicParsing -TimeoutSec 60 -ErrorAction Stop
             } elseif (-not (Test-Path -LiteralPath $TempPath) -or (Get-Item -LiteralPath $TempPath).Length -eq 0) {
                 if (Test-Path -LiteralPath $TempPath) { Remove-Item -LiteralPath $TempPath -Force -ErrorAction SilentlyContinue }
                 Write-LogWarning 'BITS transfer returned empty file, retrying with WebRequest'
-                Invoke-WebRequest -Uri $URL -OutFile $TempPath -UseBasicParsing -ErrorAction Stop
+                Invoke-WebRequest -Uri $URL -OutFile $TempPath -UseBasicParsing -TimeoutSec 60 -ErrorAction Stop
             }
+
+            if (-not (Test-Path -LiteralPath $TempPath)) {
+                throw 'Possibly computer is offline or disk is full'
+            }
+
+            # A file that arrived damaged is downloaded again, as one that did not arrive is. Checked before it leaves the
+            # app's own folder, so that it replaces nothing in the user's
+            Assert-Download $TempPath -Sha256 $Sha256 -Signer $Signer
 
             $DownloadSuccess = $True
         } catch {
@@ -174,26 +193,17 @@ function Start-Download {
 
     Write-ActivityProgress 55
 
+    [Long]$FileSize = (Get-Item -LiteralPath $TempPath).Length
+    if ($FileSize -lt 1KB) {
+        Write-LogWarning "Downloaded file is suspiciously small ($FileSize bytes): $SavePath"
+    }
+
     if (-not $Temp) {
         Move-OutOfAppDirectory $TempPath $SavePath
     }
 
     Write-ActivityProgress 60
 
-    if (Test-Path -LiteralPath $SavePath) {
-        [Long]$FileSize = (Get-Item -LiteralPath $SavePath).Length
-        if ($FileSize -lt 1KB) {
-            Write-LogWarning "Downloaded file is suspiciously small ($FileSize bytes): $SavePath"
-        }
-        if ($Sha256) {
-            Test-FileChecksum $SavePath $Sha256
-        }
-        if ($Signer) {
-            Test-FileSignature $SavePath $Signer
-        }
-        Out-Success
-        return $SavePath
-    } else {
-        throw 'Possibly computer is offline or disk is full'
-    }
+    Out-Success
+    return $SavePath
 }

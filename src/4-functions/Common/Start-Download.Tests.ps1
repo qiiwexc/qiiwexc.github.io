@@ -178,24 +178,24 @@ Describe 'Start-Download' {
     }
 
     It 'Should throw if download fails' {
-        # Test-Path sequence: False (not cached), True (BITS file exists), False (final validation fails)
-        [Bool[]]$script:PathResults = @($False, $True, $False)
+        # Test-Path sequence: False (not cached), then for each attempt True (BITS file exists), False (final validation fails)
+        [Bool[]]$script:PathResults = @($False, $True, $False, $True, $False, $True, $False)
         [Int]$script:TestPathCalls = 0
         Mock Test-Path {
             $script:TestPathCalls++
             return $script:PathResults[$script:TestPathCalls - 1]
         }
 
-        { Start-Download $TestUrl } | Should -Throw 'Possibly computer is offline or disk is full'
+        { Start-Download $TestUrl } | Should -Throw 'Download failed after 3 attempts: Possibly computer is offline or disk is full'
 
-        Should -Invoke Test-Path -Exactly 3
-        Should -Invoke Write-LogWarning -Exactly 0
+        Should -Invoke Test-Path -Exactly 7
+        Should -Invoke Write-LogWarning -Exactly 4
         Should -Invoke Test-NetworkConnection -Exactly 1
         Should -Invoke Initialize-AppDirectory -Exactly 1
-        Should -Invoke Start-BitsTransfer -Exactly 1
-        Should -Invoke Complete-BitsTransfer -Exactly 1
-        Should -Invoke Start-Sleep -Exactly 0
-        Should -Invoke Move-OutOfAppDirectory -Exactly 1
+        Should -Invoke Start-BitsTransfer -Exactly 3
+        Should -Invoke Complete-BitsTransfer -Exactly 3
+        Should -Invoke Start-Sleep -Exactly 2
+        Should -Invoke Move-OutOfAppDirectory -Exactly 0
         Should -Invoke Out-Success -Exactly 0
     }
 
@@ -341,13 +341,13 @@ Describe 'Start-Download' {
 
         { Start-Download $TestUrl } | Should -Throw $TestException
 
-        Should -Invoke Test-Path -Exactly 2
+        Should -Invoke Test-Path -Exactly 3
         Should -Invoke Write-LogWarning -Exactly 0
         Should -Invoke Test-NetworkConnection -Exactly 1
         Should -Invoke Initialize-AppDirectory -Exactly 1
         Should -Invoke Start-BitsTransfer -Exactly 1
         Should -Invoke Complete-BitsTransfer -Exactly 1
-        Should -Invoke Get-Item -Exactly 1
+        Should -Invoke Get-Item -Exactly 2
         Should -Invoke Start-Sleep -Exactly 0
         Should -Invoke Move-OutOfAppDirectory -Exactly 1
         Should -Invoke Out-Success -Exactly 0
@@ -367,7 +367,8 @@ Describe 'Start-Download' {
         Should -Invoke Invoke-WebRequest -Exactly 1 -ParameterFilter {
             $Uri -eq $TestUrl -and
             $OutFile -eq $TestTempPath -and
-            $UseBasicParsing -eq $True
+            $UseBasicParsing -eq $True -and
+            $TimeoutSec -gt 0
         }
         Should -Invoke Write-LogWarning -Exactly 2
         Should -Invoke Move-OutOfAppDirectory -Exactly 1
@@ -390,7 +391,8 @@ Describe 'Start-Download' {
         Should -Invoke Invoke-WebRequest -Exactly 1 -ParameterFilter {
             $Uri -eq $TestUrl -and
             $OutFile -eq $TestTempPath -and
-            $UseBasicParsing -eq $True
+            $UseBasicParsing -eq $True -and
+            $TimeoutSec -gt 0
         }
         Should -Invoke Start-Sleep -Exactly 0
         Should -Invoke Move-OutOfAppDirectory -Exactly 1
@@ -504,10 +506,31 @@ Describe 'Start-Download' {
 
         { Start-Download $TestUrl -Sha256 'abc123' } | Should -Throw '*Checksum mismatch*'
 
-        Should -Invoke Get-FileHash -Exactly 1
-        Should -Invoke Remove-Item -Exactly 1
-        Should -Invoke Remove-Item -Exactly 1 -ParameterFilter { $LiteralPath -eq $TestSavePath }
+        # Each attempt's file
+        Should -Invoke Start-BitsTransfer -Exactly 3
+        Should -Invoke Get-FileHash -Exactly 3
+        Should -Invoke Remove-Item -Exactly 3
+        Should -Invoke Remove-Item -Exactly 3 -ParameterFilter { $LiteralPath -eq $TestSavePath }
+        # Nothing unchecked reaches the user's folder
+        Should -Invoke Move-OutOfAppDirectory -Exactly 0
         Should -Invoke Out-Success -Exactly 0
+    }
+
+    It 'Should download again a file that arrived damaged' {
+        [Int]$FileAppearsAtCall = 2
+        [Int]$script:HashCalls = 0
+        Mock Get-FileHash {
+            $script:HashCalls++
+            return [PSCustomObject]@{ Hash = $(if ($script:HashCalls -eq 1) { 'DAMAGED' } else { 'ABC123' }) }
+        }
+
+        Start-Download $TestUrl -Sha256 'abc123' | Should -BeExactly $TestSavePath
+
+        Should -Invoke Start-BitsTransfer -Exactly 2
+        Should -Invoke Remove-Item -Exactly 1
+        Should -Invoke Write-LogWarning -Exactly 1 -ParameterFilter { $Message -like 'Download attempt 1 failed: Checksum mismatch*' }
+        Should -Invoke Move-OutOfAppDirectory -Exactly 1
+        Should -Invoke Out-Success -Exactly 1
     }
 
     It 'Should verify checksum of a previously downloaded file' {
@@ -578,9 +601,9 @@ Describe 'Start-Download' {
 
         { Start-Download $TestUrl -Signer $TestSigner } | Should -Throw "*Signature check failed*got status '$CaseStatus' from '$CaseSigner'*"
 
-        Should -Invoke Get-AuthenticodeSignature -Exactly 1
-        Should -Invoke Remove-Item -Exactly 1
-        Should -Invoke Remove-Item -Exactly 1 -ParameterFilter { $LiteralPath -eq $TestSavePath }
+        Should -Invoke Get-AuthenticodeSignature -Exactly 3
+        Should -Invoke Remove-Item -Exactly 3
+        Should -Invoke Remove-Item -Exactly 3 -ParameterFilter { $LiteralPath -eq $TestSavePath }
         Should -Invoke Out-Success -Exactly 0
     }
 
