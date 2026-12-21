@@ -14,38 +14,20 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-if ([Threading.Thread]::CurrentThread.GetApartmentState() -ne [Threading.ApartmentState]::STA) {
-    throw 'WPF needs an STA thread: run this script with powershell -STA'
-}
+. "$PSScriptRoot\Import-AppSource.ps1" -SourcePath $SourcePath -AppFolder $OutputPath
 
-. "$PSScriptRoot\..\build\Get-SourceFiles.ps1"
-
-# What the parameter block, the version and the elevation provide in the bundle, which are not run here.
-# Read by the source below: dev mode keeps the console window from being hidden
-Set-Variable WorkingDirectory ([String]$OutputPath)
-Set-Variable DevMode ([Switch]$True)
-Set-Variable -Option Constant VERSION ([Version]'0.0')
-
-Set-Variable -Option Constant SkippedFiles ([String[]]@('0 Parameters.ps1', '1 Version.ps1', '2 Start elevated.ps1'))
+# The entry point builds whatever is left of the window and shows it; showing it would block here
 Set-Variable -Option Constant ShowWindow ([String]'[Void]$FORM.ShowDialog()')
 
-foreach ($File in @(Get-SourceFiles $SourcePath)) {
-    if ($File.Extension -ne '.ps1' -or ($File.Directory.Name -eq '0-init' -and $File.Name -in $SkippedFiles)) {
-        continue
-    }
-
+foreach ($File in $ENTRY_POINT_FILES) {
     [String]$Code = [IO.File]::ReadAllText($File.FullName)
 
-    # The entry point builds whatever is left of the window and shows it; showing it would block here
-    if ($File.Directory.Name -eq '5-interface') {
-        [Int]$Count = ([Regex]::Matches($Code, [Regex]::Escape($ShowWindow))).Count
-        if ($Count -ne 1) {
-            throw "Expected '$ShowWindow' once in '$($File.FullName)', found it $Count times"
-        }
-        $Code = $Code.Replace($ShowWindow, '')
+    [Int]$Count = ([Regex]::Matches($Code, [Regex]::Escape($ShowWindow))).Count
+    if ($Count -ne 1) {
+        throw "Expected '$ShowWindow' once in '$($File.FullName)', found it $Count times"
     }
 
-    . ([ScriptBlock]::Create($Code))
+    . ([ScriptBlock]::Create($Code.Replace($ShowWindow, '')))
 }
 
 # The tabs move out of the window into a frame of their own, which gets the window's styles and, theme by

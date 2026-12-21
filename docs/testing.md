@@ -43,6 +43,11 @@ The suite is Pester, at the version pinned in `resources/dependencies.json`, run
   PowerShell's core modules or on its list of Windows commands - which takes a new one only when
   every supported Windows has it, or the code checks for it first - and that nothing passes
   arguments to a function that takes none.
+- `tools/ui/Window.Tests.ps1` opens the real window, transparent and in a process of its own, through
+  the real entry point: it goes through the tabs, clicks a button whose handler fails and closes the
+  window (`Invoke-WindowSmokeTest.ps1`). It is what covers `Form.ps1` and `src/5-interface`. What
+  reaches outside the window is replaced there, so a new call of that kind in `Form.ps1` or in the
+  entry point has to be replaced there too.
 - Coverage is measured on `tools/common`, `tools/build`, `src/1-components` and
   `src/4-functions`, against the 90% target in `PesterSettings.ps1`.
 - Tag tests `WIP` to run them in isolation via `.\test-wip.bat`. Tests tagged `Visual` (the

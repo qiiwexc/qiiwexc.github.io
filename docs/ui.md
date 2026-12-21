@@ -76,7 +76,8 @@ and every button given a `Name` into `$BUTTONS`.
 - A screen reader reads a control out of its place in the window, so its name has to say what its
   place shows. `New-Tab` names a button's options after the button (`Start after download: Rufus`)
   and gives every button its card's title as help text; a control in `Form.ps1` without a text of
-  its own sets `AutomationProperties.Name`.
+  its own sets `AutomationProperties.Name`. `tools/ui/Window.Tests.ps1` fails on two checkboxes of
+  a tab with the same name.
 - Text follows the text size of Windows' accessibility settings, which WPF does not do on its own:
   a font size comes from the `FONT_SIZE_*` constants, which `Get-TextScale` scales as the app
   starts, as it does the width of a card and of the window. What holds text gets a `MinHeight`,
