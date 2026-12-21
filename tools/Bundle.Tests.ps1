@@ -136,6 +136,19 @@ Describe 'Bundle' -Skip:($PSVersionTable.PSEdition -ne 'Desktop') {
         $TooEarly | Should -BeNullOrEmpty
     }
 
+    It 'Should start programs by their full path' {
+        # Windows looks for a program started by its name alone in the current folder, and in every folder of PATH, some of
+        # which the user can write to, and the app runs elevated
+        [String[]]$ByName = @($BundleCalls | Where-Object { $_.Name -eq 'Start-Process' } | ForEach-Object {
+                $FilePath = [Management.Automation.Language.StaticParameterBinder]::BindCommand($_.Command).BoundParameters['FilePath'].Value
+                if (($FilePath -is [Management.Automation.Language.StringConstantExpressionAst] -or $FilePath -is [Management.Automation.Language.ExpandableStringExpressionAst]) -and $FilePath.Value -notmatch '[\\/]') {
+                    "$($_.Location) $($FilePath.Value)"
+                }
+            })
+
+        $ByName | Should -BeNullOrEmpty
+    }
+
     It 'Should pass nothing to a function that takes nothing, in the bundle or in its tests' {
         Set-Variable -Option Constant TestAsts ([Management.Automation.Language.ScriptBlockAst[]]@(
                 Get-ChildItem "$ProjectRoot\src" -Recurse -Filter '*.Tests.ps1' | ForEach-Object {

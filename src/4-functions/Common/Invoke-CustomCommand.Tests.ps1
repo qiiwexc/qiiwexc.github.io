@@ -3,7 +3,10 @@ BeforeAll {
 
     Set-Variable -Option Constant TestException ([String]'TEST_EXCEPTION')
 
+    Set-Variable -Option Constant PATH_SYSTEM_32 ([String]'TEST_PATH_SYSTEM_32')
+
     Set-Variable -Option Constant TestCommand ([String]'TEST_COMMAND')
+    Set-Variable -Option Constant TestPowerShell ([String]"$PATH_SYSTEM_32\WindowsPowerShell\v1.0\powershell.exe")
 }
 
 Describe 'Invoke-CustomCommand' {
@@ -16,8 +19,8 @@ Describe 'Invoke-CustomCommand' {
 
         Should -Invoke Start-Process -Exactly 1
         Should -Invoke Start-Process -Exactly 1 -ParameterFilter {
-            $FilePath -eq 'PowerShell' -and
-            $ArgumentList -eq $TestCommand -and
+            $FilePath -eq $TestPowerShell -and
+            $ArgumentList -eq "-NoProfile -Command $TestCommand" -and
             $Verb -eq 'Open' -and
             $WindowStyle -eq 'Normal'
         }
@@ -28,8 +31,8 @@ Describe 'Invoke-CustomCommand' {
 
         Should -Invoke Start-Process -Exactly 1
         Should -Invoke Start-Process -Exactly 1 -ParameterFilter {
-            $FilePath -eq 'PowerShell' -and
-            $ArgumentList -eq $TestCommand -and
+            $FilePath -eq $TestPowerShell -and
+            $ArgumentList -eq "-NoProfile -Command $TestCommand" -and
             $Verb -eq 'RunAs' -and
             $WindowStyle -eq 'Normal'
         }
@@ -40,8 +43,8 @@ Describe 'Invoke-CustomCommand' {
 
         Should -Invoke Start-Process -Exactly 1
         Should -Invoke Start-Process -Exactly 1 -ParameterFilter {
-            $FilePath -eq 'PowerShell' -and
-            $ArgumentList -eq $TestCommand -and
+            $FilePath -eq $TestPowerShell -and
+            $ArgumentList -eq "-NoProfile -Command $TestCommand" -and
             $Verb -eq 'Open' -and
             $WindowStyle -eq 'Hidden'
         }

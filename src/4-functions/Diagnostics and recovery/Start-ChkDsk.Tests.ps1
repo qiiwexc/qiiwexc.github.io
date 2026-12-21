@@ -14,6 +14,7 @@
     Set-Variable -Option Constant TestException ([String]'TEST_EXCEPTION')
 
     Set-Variable -Option Constant PATH_APP_DIR ([String]'TestDrive:\AppDir')
+    Set-Variable -Option Constant PATH_SYSTEM_32 ([String]'TEST_PATH_SYSTEM_32')
 
     Set-Variable -Option Constant TestLogPath ([String]"$PATH_APP_DIR\chkdsk.log")
 }
@@ -52,7 +53,7 @@ Describe 'Start-ChkDsk' {
         Should -Invoke Write-ActivityCompleted -Exactly 1
         Should -Invoke Start-Process -Exactly 1
         Should -Invoke Start-Process -Exactly 1 -ParameterFilter {
-            $FilePath -eq 'notepad.exe' -and
+            $FilePath -eq "$PATH_SYSTEM_32\notepad.exe" -and
             $ArgumentList -eq $TestLogPath
         }
         Should -Invoke Out-Failure -Exactly 0
@@ -126,8 +127,8 @@ Describe 'Start-ChkDsk' {
         Should -Invoke New-Activity -Exactly 0
         Should -Invoke Start-Process -Exactly 1
         Should -Invoke Start-Process -Exactly 1 -ParameterFilter {
-            $FilePath -eq 'cmd' -and
-            $ArgumentList -eq '/c "echo J| chkdsk %SystemDrive% /f /r"' -and
+            $FilePath -eq "$PATH_SYSTEM_32\cmd.exe" -and
+            $ArgumentList -eq "/c `"echo J| `"$PATH_SYSTEM_32\chkdsk.exe`" %SystemDrive% /f /r`"" -and
             $NoNewWindow -eq $True -and
             $Wait -eq $True
         }

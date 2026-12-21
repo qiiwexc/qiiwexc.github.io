@@ -16,6 +16,7 @@ BeforeAll {
     Set-Variable -Option Constant TestException ([String]'TEST_EXCEPTION')
 
     Set-Variable -Option Constant PATH_TEMP_DIR ([String]'TEST_PATH_TEMP_DIR\')
+    Set-Variable -Option Constant PATH_SYSTEM_32 ([String]'TEST_PATH_SYSTEM_32')
 
     Set-Variable -Option Constant TestVolumeCachesKey ([String]'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\VolumeCaches')
     Set-Variable -Option Constant TestVolumeCache1 ([PSObject]@{ PsPath = 'TEST_VOLUME_CACHE_1' })
@@ -120,7 +121,7 @@ Describe 'Start-Cleanup' {
         }
         Should -Invoke Start-Process -Exactly 1
         Should -Invoke Start-Process -Exactly 1 -ParameterFilter {
-            $FilePath -eq 'cleanmgr.exe' -and
+            $FilePath -eq "$PATH_SYSTEM_32\cleanmgr.exe" -and
             $ArgumentList -eq "/d $env:SystemDrive /sagerun:3224" -and
             $Wait -eq $True
         }

@@ -9,8 +9,9 @@ function Start-ChkDsk {
             # chkdsk cannot check the drive Windows runs from, and asks whether to check it at the next restart instead,
             # in the display language, which the answer has to be in too
             Set-Variable -Option Constant YesKey ([String](Get-ChkDskYesKey))
-            # Name the system drive explicitly — without it chkdsk targets the drive of the current directory
-            Start-Process 'cmd' -ArgumentList "/c `"echo $YesKey| chkdsk %SystemDrive% /f /r`"" -NoNewWindow -Wait -ErrorAction Stop
+            # Name the system drive explicitly — without it chkdsk targets the drive of the current directory. chkdsk by
+            # its full path, as cmd looks a bare name up in the current directory first
+            Start-Process "$PATH_SYSTEM_32\cmd.exe" -ArgumentList "/c `"echo $YesKey| `"$PATH_SYSTEM_32\chkdsk.exe`" %SystemDrive% /f /r`"" -NoNewWindow -Wait -ErrorAction Stop
             Write-LogWarning 'Full disc scan scheduled. Please restart your computer to allow Check Disk to run before Windows starts.'
             Out-Success
         } else {
@@ -48,7 +49,7 @@ function Start-ChkDsk {
             }
 
             Set-Content -Path $LogPath -Value ($LogLines -join "`r`n") -Encoding UTF8 -Force -ErrorAction Stop
-            Start-Process 'notepad.exe' -ArgumentList $LogPath -ErrorAction Stop
+            Start-Process "$PATH_SYSTEM_32\notepad.exe" -ArgumentList $LogPath -ErrorAction Stop
 
             # The scan itself ran, but a non-zero exit code means it found problems or could not finish
             if ($ExitCode -ne 0) {

@@ -4,6 +4,8 @@ BeforeAll {
     . "$PSScriptRoot\..\App lifecycle\Logger.ps1"
 
     Set-Variable -Option Constant TestException ([String]'TEST_EXCEPTION')
+
+    Set-Variable -Option Constant PATH_SYSTEM_32 ([String]'TEST_PATH_SYSTEM_32')
 }
 
 Describe 'Start-MemoryDiagnostics' {
@@ -19,7 +21,7 @@ Describe 'Start-MemoryDiagnostics' {
 
         Should -Invoke Start-Process -Exactly 1
         Should -Invoke Start-Process -Exactly 1 -ParameterFilter {
-            $FilePath -eq 'mdsched.exe'
+            $FilePath -eq "$PATH_SYSTEM_32\mdsched.exe"
         }
         Should -Invoke Out-Success -Exactly 1
         Should -Invoke Out-Failure -Exactly 0

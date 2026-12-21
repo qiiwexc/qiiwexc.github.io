@@ -53,6 +53,9 @@ and every button given a `Name` into `$BUTTONS`.
   that runs as the user, such as the battery report to the browser.
 - The tools outlive the app, so the folder is not removed as the app closes: a later start
   removes the ones no longer in use (`Remove-OldAppDirectory`).
+- `Start-Process` gets a full path (`"$PATH_SYSTEM_32\..."` for Windows' own programs), and
+  PowerShell is started with `-NoProfile`: a bare name is looked up in folders the user can write
+  to, and the profile is a script of the user's. `tools/Bundle.Tests.ps1` fails on a bare name.
 
 ## Keyboard
 

@@ -2,7 +2,7 @@ function Update-Windows {
     try {
         Write-LogInfo 'Starting Windows Update...'
 
-        Start-Process 'UsoClient' 'StartInteractiveScan' -ErrorAction Stop
+        Start-Process "$PATH_SYSTEM_32\UsoClient.exe" 'StartInteractiveScan' -ErrorAction Stop
 
         Out-Success
     } catch {

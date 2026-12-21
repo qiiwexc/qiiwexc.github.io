@@ -88,7 +88,7 @@ function Start-Cleanup {
 
         # Waited for: Disk Cleanup reads which of its handlers to run from the flags as it goes, so removing them
         # while it runs would cut it short, and on a slow machine it runs for minutes
-        Start-Process 'cleanmgr.exe' "/d $env:SystemDrive /sagerun:3224" -Wait
+        Start-Process "$PATH_SYSTEM_32\cleanmgr.exe" "/d $env:SystemDrive /sagerun:3224" -Wait
     } finally {
         Write-ActivityProgress 90
         Get-ChildItem -Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\VolumeCaches' | ForEach-Object -Process {

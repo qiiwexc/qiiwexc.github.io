@@ -5,6 +5,8 @@ BeforeAll {
 
     Set-Variable -Option Constant TestException ([String]'TEST_EXCEPTION')
 
+    Set-Variable -Option Constant PATH_SYSTEM_32 ([String]'TEST_PATH_SYSTEM_32')
+
     Set-Variable -Option Constant TestRegistryKey ([String]'HKCU:\Software\Unchecky')
     Set-Variable -Option Constant TestUncheckyUrl ([String]'{URL_UNCHECKY}')
 }
@@ -22,7 +24,7 @@ Describe 'Update-Windows' {
 
         Should -Invoke Start-Process -Exactly 1
         Should -Invoke Start-Process -Exactly 1 -ParameterFilter {
-            $FilePath -eq 'UsoClient' -and
+            $FilePath -eq "$PATH_SYSTEM_32\UsoClient.exe" -and
             $ArgumentList -eq 'StartInteractiveScan'
         }
         Should -Invoke Out-Success -Exactly 1

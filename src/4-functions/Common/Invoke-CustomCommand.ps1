@@ -17,5 +17,6 @@ function Invoke-CustomCommand {
         Set-Variable -Option Constant WindowStyle ([String]'Normal')
     }
 
-    Start-Process PowerShell $Command -Verb $Verb -WindowStyle $WindowStyle -ErrorAction Stop
+    # Without the user's profile, a script of theirs that would run ahead of the command, elevated as this process is
+    Start-Process "$PATH_SYSTEM_32\WindowsPowerShell\v1.0\powershell.exe" "-NoProfile -Command $Command" -Verb $Verb -WindowStyle $WindowStyle -ErrorAction Stop
 }

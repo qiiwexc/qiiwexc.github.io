@@ -2,6 +2,7 @@ BeforeAll {
     . $PSCommandPath.Replace('.Tests.ps1', '.ps1')
 
     Set-Variable -Option Constant TestException ([String]'TEST_EXCEPTION')
+    Set-Variable -Option Constant PATH_SYSTEM_32 ([String]'TEST_PATH_SYSTEM_32')
     Set-Variable -Option Constant TestArguments ([String[]]@('TEST_ARGUMENT_1', 'TEST_ARGUMENT_2'))
 
     # Stands in for the reg.exe process: counts the waits and disposals, and can refuse to be turned into a string,
@@ -36,7 +37,7 @@ Describe 'Invoke-RegCommand' {
 
         Should -Invoke Start-Process -Exactly 1
         Should -Invoke Start-Process -Exactly 1 -ParameterFilter {
-            $FilePath -eq 'reg' -and
+            $FilePath -eq "$PATH_SYSTEM_32\reg.exe" -and
             ($ArgumentList -join ' ') -eq ($TestArguments -join ' ') -and
             $WindowStyle -eq 'Hidden' -and
             $PassThru -eq $True -and

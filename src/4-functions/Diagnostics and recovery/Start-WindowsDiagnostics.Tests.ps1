@@ -14,6 +14,7 @@ BeforeAll {
     Set-Variable -Option Constant TestException ([String]'TEST_EXCEPTION')
 
     Set-Variable -Option Constant PATH_APP_DIR ([String]'TestDrive:\AppDir')
+    Set-Variable -Option Constant PATH_SYSTEM_32 ([String]'TEST_PATH_SYSTEM_32')
 
     Set-Variable -Option Constant TestLogPath ([String]"$PATH_APP_DIR\windows_diagnostics.log")
 
@@ -52,7 +53,7 @@ Describe 'Start-WindowsDiagnostics' {
         Should -Invoke Set-Content -Exactly 1
         Should -Invoke Start-Process -Exactly 1
         Should -Invoke Start-Process -Exactly 1 -ParameterFilter {
-            $FilePath -eq 'notepad.exe' -and
+            $FilePath -eq "$PATH_SYSTEM_32\notepad.exe" -and
             $ArgumentList -eq $TestLogPath
         }
         Should -Invoke Write-ActivityCompleted -Exactly 1

@@ -69,7 +69,7 @@ function Start-WindowsDiagnostics {
     Set-Content -Path $LogPath -Value ($LogLines -join "`r`n") -Encoding UTF8 -Force
 
     Write-ActivityProgress 95 'Opening log file...'
-    Start-Process 'notepad.exe' $LogPath
+    Start-Process "$PATH_SYSTEM_32\notepad.exe" $LogPath
 
     Write-ActivityCompleted
 }

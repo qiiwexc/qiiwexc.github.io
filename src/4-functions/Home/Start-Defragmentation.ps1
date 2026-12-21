@@ -2,7 +2,7 @@ function Start-Defragmentation {
     try {
         Write-LogInfo 'Starting Optimize Drives...'
 
-        Start-Process 'dfrgui.exe' -ErrorAction Stop
+        Start-Process "$PATH_SYSTEM_32\dfrgui.exe" -ErrorAction Stop
 
         Out-Success
     } catch {
