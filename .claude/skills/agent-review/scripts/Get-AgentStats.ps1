@@ -6,8 +6,9 @@
 #                                          what is read on demand: the docs, the skills' files and the memories
 #     Get-AgentStats.ps1 paths             the paths the agent files name that do not exist
 #     Get-AgentStats.ps1 sessions [<n>]    the newest <n> sessions (default 15): tokens, tool calls, errors,
-#                                          corrections, the largest tool results
-#     Get-AgentStats.ps1 errors [<n>]      every failed tool call of those sessions, grouped by what it said
+#                                          failed hooks, corrections, the largest tool results
+#     Get-AgentStats.ps1 errors [<n>]      every failed tool call of those sessions, grouped by what it said, then
+#                                          every failed hook, grouped by its event and exit code
 #
 #     -Exclude '<id>[,<id>]'               leave sessions out, each by the start of its ID as 'sessions' prints it.
 #                                          Quoted: bare, PowerShell reads an ID of digits as a number and drops
@@ -28,6 +29,8 @@
 # failure: a command in the middle of a chain fails without the result being flagged. Those are found by the
 # signatures in Get-FailureSignature, which label a flagged shell failure too, and are counted as "unflagged".
 # A flagged shell result that shows none of them is labelled "flagged for its exit code alone", whatever it printed.
+#
+# A failed hook is no tool call, and the session goes on without showing it to anyone, so hooks are counted apart.
 
 param(
     [Parameter(Position = 0)][String]$Command,
@@ -278,7 +281,8 @@ function Get-InstructionFiles {
     return $Files
 }
 
-# The skills under a directory: each one's name, file and the length of its description
+# The skills under a directory: each one's name, file and the length of its description. A directory whose name
+# starts with a dot holds none that a session is shown: Claude Code moves the skills it removes into '.trash'
 function Get-Skills {
     param(
         [Parameter(Position = 0, Mandatory)][String]$Directory
@@ -288,7 +292,10 @@ function Get-Skills {
         return
     }
 
-    Get-ChildItem -LiteralPath $Directory -Recurse -File -Filter 'SKILL.md' |
+    Set-Variable -Option Constant Root ([String](Convert-Path -LiteralPath $Directory))
+
+    Get-ChildItem -LiteralPath $Root -Recurse -File -Filter 'SKILL.md' |
+        Where-Object { (Get-RelativePath $Root $_.FullName) -notmatch '(?:^|/)\.' } |
         ForEach-Object {
             [PSCustomObject]@{
                 Name        = $_.Directory.Name
@@ -697,6 +704,7 @@ function Read-Session {
     [Hashtable]$ToolInputs = @{}
     [Collections.Generic.List[String]]$Corrections = @()
     [Collections.Generic.List[PSObject]]$Failures = @()
+    [Collections.Generic.List[PSObject]]$HookFailures = @()
     [Collections.Generic.List[PSObject]]$Results = @()
     [String]$Title = ''
     [Int]$Prompts = 0
@@ -725,6 +733,14 @@ function Read-Session {
                     $Title = $Value
                     break
                 }
+            }
+        } elseif ($Type -eq 'attachment') {
+            [Object]$Attachment = Get-EntryProperty $Entry 'attachment'
+            if ((Get-EntryProperty $Attachment 'type') -eq 'hook_non_blocking_error') {
+                $HookFailures.Add([PSCustomObject]@{
+                        Said    = "$(Get-EntryProperty $Attachment 'hookEvent'): exit code $(Get-EntryProperty $Attachment 'exitCode')"
+                        Command = Get-Excerpt (Get-EntryProperty $Attachment 'command')
+                    })
             }
         } elseif ($Type -eq 'assistant') {
             [Long]$Context = Add-CallUsage -Entry $Entry -Usage $Usage -Seen $Seen
@@ -791,15 +807,16 @@ function Read-Session {
     }
 
     return [PSCustomObject]@{
-        Title       = $Title
-        Prompts     = $Prompts
-        Corrections = $Corrections
-        Tools       = $Tools
-        Failures    = $Failures
-        Largest     = [PSObject[]]@($Results | Sort-Object -Property Characters -Descending | Select-Object -First 5)
-        Usage       = $Usage
-        PeakContext = $PeakContext
-        Skipped     = $Skipped
+        Title        = $Title
+        Prompts      = $Prompts
+        Corrections  = $Corrections
+        Tools        = $Tools
+        Failures     = $Failures
+        HookFailures = $HookFailures
+        Largest      = [PSObject[]]@($Results | Sort-Object -Property Characters -Descending | Select-Object -First 5)
+        Usage        = $Usage
+        PeakContext  = $PeakContext
+        Skipped      = $Skipped
     }
 }
 
@@ -836,6 +853,9 @@ function Show-Sessions {
                 Select-Object -First 8 |
                 ForEach-Object { "$($_.Name) $($_.Value)" })
         "   tools: $($Tools -join ', ')"
+        if ($Stats.HookFailures.Count -gt 0) {
+            "   failed hooks: $($Stats.HookFailures.Count)"
+        }
         foreach ($Result in ($Stats.Largest | Select-Object -First 3)) {
             '   large result: {0:N0} tok from {1} {2}' -f (Get-TokenEstimate $Result.Characters), $Result.Tool, $Result.Input
         }
@@ -863,9 +883,15 @@ function Show-Errors {
 
     Set-Variable -Option Constant Transcripts ([PSObject[]]@(Get-Transcripts -ProjectDirectory $ProjectDirectory -Count $Count -Excluded $Excluded))
     [Hashtable]$Groups = @{}
+    [Collections.Generic.List[PSObject]]$HookFailures = @()
 
     foreach ($Transcript in $Transcripts) {
-        foreach ($Failure in (Read-Session $Transcript.Path).Failures) {
+        [PSObject]$Stats = Read-Session $Transcript.Path
+        foreach ($Failure in $Stats.HookFailures) {
+            $HookFailures.Add([PSCustomObject]@{ Said = $Failure.Said; Command = $Failure.Command; Session = $Transcript.Id })
+        }
+
+        foreach ($Failure in $Stats.Failures) {
             # Numbers differ from one failure of a kind to the next: a line, a process, a size
             [String]$Said = $Failure.Said -replace '\d+', '#'
             [String]$Key = "$($Failure.Tool): $($Said.Substring(0, [Math]::Min(90, $Said.Length)))"
@@ -887,6 +913,15 @@ function Show-Errors {
         [String]$Hidden = if ($Group.Unflagged -gt 0) { "  ($($Group.Unflagged) unflagged)" } else { '' }
         '{0,4} in {1,2}  {2}{3}' -f $Group.Calls, $Group.Sessions.Count, $Group.Label, $Hidden
         "              e.g. $($Group.Example)"
+    }
+
+    if ($HookFailures.Count -gt 0) {
+        ''
+        'Failed hooks - how many, in how many sessions:'
+        foreach ($Group in ($HookFailures | Group-Object -Property Said | Sort-Object -Property @{ Expression = 'Count'; Descending = $True }, Name)) {
+            '{0,4} in {1,2}  {2}' -f $Group.Count, @($Group.Group | Select-Object -ExpandProperty Session -Unique).Count, $Group.Name
+            "              e.g. $($Group.Group[0].Command)"
+        }
     }
 }
 

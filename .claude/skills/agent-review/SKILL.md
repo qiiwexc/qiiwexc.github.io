@@ -90,10 +90,12 @@ beside it - and check each claim that can be checked:
 <stats> errors 15
 ```
 
-`sessions` gives each session's start, title, prompts, tool calls, errors, tokens, the
-largest context one call was sent, its largest tool results and the short user messages
-that may be corrections. `errors` groups every failed tool call by what it said, with the
-number of sessions it was met in.
+`sessions` gives each session's start, title, prompts, tool calls, errors, failed hooks,
+tokens, the largest context one call was sent, its largest tool results and the short user
+messages that may be corrections. `errors` groups every failed tool call by what it said,
+with the number of sessions it was met in, and then every failed hook by its event and exit
+code. No session shows a failed hook to anyone, so a plugin whose hooks fail every time is
+found only here.
 
 - **Which sessions**: the ones that started last. The session running the script is left
   out by itself; `-Exclude '<id>,<id>'` (the eight characters `sessions` prints, quoted)

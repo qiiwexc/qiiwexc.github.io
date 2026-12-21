@@ -56,6 +56,10 @@ BeforeAll {
         @{ type = 'user'; isMeta = $True; message = @{ content = @(@{ type = 'text'; text = 'Base directory for this skill: C:\skills\one' }) } },
         @{ type = 'user'; origin = @{ kind = 'task-notification' }; message = @{ content = '<task-notification>done</task-notification>' } },
         'not json {',
+        @{ type = 'attachment'; attachment = @{ type = 'hook_non_blocking_error'; hookEvent = 'SessionStart'; exitCode = 127; command = 'bash start.sh' } },
+        @{ type = 'attachment'; attachment = @{ type = 'hook_non_blocking_error'; hookEvent = 'PostToolUse'; exitCode = 127; command = 'bash edit.sh' } },
+        @{ type = 'attachment'; attachment = @{ type = 'hook_non_blocking_error'; hookEvent = 'PostToolUse'; exitCode = 127; command = 'bash edit.sh' } },
+        @{ type = 'attachment'; attachment = @{ type = 'hook_success'; hookEvent = 'Stop'; exitCode = 0; command = 'bash stop.sh' } },
         @{ type = 'assistant'; message = @{ id = 'm3'; usage = @{ input_tokens = 2; cache_creation_input_tokens = 0; cache_read_input_tokens = 0; output_tokens = 1 }; content = @(@{ type = 'tool_use'; id = 't4'; name = 'WebFetch'; input = @{ url = 'https://example.com' } }, @{ type = 'tool_use'; id = 't5'; name = 'PowerShell'; input = @{ command = "'--- search'; git grep -n Missing" } }, @{ type = 'tool_use'; id = 't6'; name = 'PowerShell'; input = @{ command = 'git status --short; exit 255' } }) } },
         @{ type = 'user'; message = @{ content = @(@{ type = 'tool_result'; tool_use_id = 't4'; is_error = $True; content = 'Request failed with status code 404' }, @{ type = 'tool_result'; tool_use_id = 't5'; is_error = $True; content = "Exit code 1`n--- search" }, @{ type = 'tool_result'; tool_use_id = 't6'; is_error = $True; content = "Exit code 255`n M AGENTS.md" }) } }
     )
@@ -272,6 +276,7 @@ Describe 'Show-Context' {
         New-TestFile (Join-Path (Join-Path $Project 'memory') 'one.md') ('m' * 12)
         New-TestFile (Join-Path $User 'CLAUDE.md') ('u' * 40)
         New-TestFile (Join-Path (Join-Path (Join-Path (Join-Path $User 'skills') 'synced') 'two') 'SKILL.md') ("---`ndescription: " + ('e' * 40) + "`n---`n")
+        New-TestFile (Join-Path (Join-Path (Join-Path (Join-Path $User 'skills') '.trash') 'three') 'SKILL.md') ("---`ndescription: " + ('f' * 60) + "`n---`n")
     }
 
     It 'Should size what every session loads' {
@@ -295,6 +300,12 @@ Describe 'Show-Context' {
         $Lines | Should -Contain '2 tok 8 ch sub/CLAUDE.md'
         $Lines | Should -Contain '3 tok 12 ch memory/one.md'
         @($Lines -match '^\d+ tok \d+ ch \.claude/skills/one/SKILL\.md$').Count | Should -BeExactly 1
+    }
+
+    It 'Should leave out a skill that was removed' {
+        Set-Variable -Option Constant Lines ([String[]](Get-TestLines (Show-Context -RepositoryRoot $Root -ProjectDirectory $Project -UserDirectory $User)))
+
+        @($Lines -match 'the description of').Count | Should -BeExactly 1
     }
 
     It 'Should list the docs and the skills'' files as read on demand' {
@@ -516,6 +527,14 @@ Describe 'Read-Session' {
         $Stats.Failures[4].Flagged | Should -BeTrue
     }
 
+    It 'Should keep the hooks that failed, apart from the failed calls' {
+        @($Stats.HookFailures | ForEach-Object { "$($_.Said) - $($_.Command)" }) | Should -BeExactly @(
+            'SessionStart: exit code 127 - bash start.sh',
+            'PostToolUse: exit code 127 - bash edit.sh',
+            'PostToolUse: exit code 127 - bash edit.sh'
+        )
+    }
+
     It 'Should keep the largest results' {
         $Stats.Largest[0].Characters | Should -BeExactly 2000
         $Stats.Largest[0].Tool | Should -BeExactly 'Read'
@@ -536,6 +555,7 @@ Describe 'Show-Sessions' {
         $Lines | Should -Contain 'prompts 2, tool calls 6, errors 4 (+1 unflagged)'
         $Lines | Should -Contain 'input 433 tok (cache read 400), output 113, peak context 301'
         $Lines | Should -Contain 'tools: PowerShell 4, Read 1, WebFetch 1'
+        $Lines | Should -Contain 'failed hooks: 3'
         $Lines | Should -Contain 'large result: 500 tok from Read C:\x.txt'
         $Lines | Should -Contain 'correction?: No, revert that'
         $Lines | Should -Contain '1 lines of the transcript could not be read'
@@ -560,5 +580,24 @@ Describe 'Show-Errors' {
         $Lines | Should -Contain '1 in 1 WebFetch: Request failed with status code #'
         $Lines | Should -Contain '2 in 1 PowerShell: flagged for its exit code alone'
         $Lines | Should -Contain 'e.g. git add x; Get-Date'
+    }
+
+    It 'Should group the failed hooks by their event and exit code' {
+        Set-Variable -Option Constant Lines ([String[]](Get-TestLines (Show-Errors $TestProject 15)))
+        Set-Variable -Option Constant Hooks ([Int]([Array]::IndexOf($Lines, 'Failed hooks - how many, in how many sessions:')))
+
+        $Hooks | Should -BeGreaterThan 0
+        $Lines[($Hooks + 1)..($Hooks + 4)] | Should -BeExactly @(
+            '2 in 1 PostToolUse: exit code 127',
+            'e.g. bash edit.sh',
+            '1 in 1 SessionStart: exit code 127',
+            'e.g. bash start.sh'
+        )
+    }
+
+    It 'Should not mention hooks where none failed' {
+        Set-Variable -Option Constant Lines ([String[]](Get-TestLines (Show-Errors -ProjectDirectory $TestProject -Count 15 -Excluded @('aaaa'))))
+
+        $Lines | Should -Not -Contain 'Failed hooks - how many, in how many sessions:'
     }
 }
