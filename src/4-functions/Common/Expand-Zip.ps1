@@ -26,7 +26,11 @@ function Expand-Zip {
     Set-Variable -Option Constant TemporaryExe ([String]"$ExtractionPath\$Executable")
     Set-Variable -Option Constant TargetExe ([String]"$TargetPath\$Executable")
 
-    if (Test-Path -LiteralPath $TargetExe) {
+    # The name of a single program, such as Office Installer's, does not tell which version it is, so it is always
+    # extracted again. A folder is kept: its name has the version, or it is Snappy Driver Installer's, where replacing it
+    # would delete the drivers it has downloaded. So is anything in the app's own folder, which is new on every run and
+    # so holds nothing older than the archive
+    if (($Temp -or $IsDirectory) -and (Test-Path -LiteralPath $TargetExe)) {
         Write-LogWarning 'Previous extraction found, returning it'
         return $TargetExe
     }

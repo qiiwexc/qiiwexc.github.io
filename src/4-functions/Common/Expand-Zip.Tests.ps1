@@ -67,7 +67,7 @@ Describe 'Expand-Zip' {
 
         Expand-Zip $TestZipFilePath | Should -BeExactly $TestTargetExe
 
-        Should -Invoke Test-Path -Exactly 2
+        Should -Invoke Test-Path -Exactly 1
         Should -Invoke Get-ExecutableName -Exactly 1
         Should -Invoke Get-ExecutableName -Exactly 1 -ParameterFilter {
             $ZipName -eq "$TestArchiveFileName.zip" -and
@@ -154,12 +154,26 @@ Describe 'Expand-Zip' {
         Should -Invoke Out-Success -Exactly 1
     }
 
-    It 'Should return existing file if already downloaded' {
-        Set-Variable -Option Constant TestExeFile ([String]"$PATH_WORKING_DIR\$TestExeFileName")
-
+    # Its name does not tell its version, so what is there may be an older one
+    It 'Should replace a single program extracted earlier' {
         Mock Test-Path { return $True }
 
-        Expand-Zip $TestZipFilePath | Should -BeExactly $TestExeFile
+        Expand-Zip $TestZipFilePath | Should -BeExactly "$PATH_WORKING_DIR\$TestExeFileName"
+
+        Should -Invoke Write-LogWarning -Exactly 0
+        Should -Invoke Expand-Archive -Exactly 1
+        Should -Invoke Move-OutOfAppDirectory -Exactly 1 -ParameterFilter { $Destination -eq "$PATH_WORKING_DIR\$TestExeFileName" }
+        Should -Invoke Out-Success -Exactly 1
+    }
+
+    It 'Should return <Case> extracted earlier' -ForEach @(
+        @{ Case = 'a folder'; Executable = 'TEST_ARCHIVE_FILE_NAME\TEST_EXE_FILE_NAME'; Temp = $False; Folder = 'TEST_PATH_WORKING_DIR' }
+        @{ Case = 'a program of this run'; Executable = 'TEST_EXE_FILE_NAME'; Temp = $True; Folder = 'TEST_PATH_APP_DIR' }
+    ) {
+        Mock Get-ExecutableName { return $Executable }
+        Mock Test-Path { return $True }
+
+        Expand-Zip $TestZipFilePath -Temp:$Temp | Should -BeExactly "$Folder\$Executable"
 
         Should -Invoke Test-Path -Exactly 2
         Should -Invoke Get-ExecutableName -Exactly 1
@@ -193,7 +207,7 @@ Describe 'Expand-Zip' {
 
         { Expand-Zip $TestZipFilePath } | Should -Throw $TestException
 
-        Should -Invoke Test-Path -Exactly 2
+        Should -Invoke Test-Path -Exactly 1
         Should -Invoke Get-ExecutableName -Exactly 1
         Should -Invoke Initialize-AppDirectory -Exactly 1
         Should -Invoke Remove-File -Exactly 0
@@ -209,7 +223,7 @@ Describe 'Expand-Zip' {
 
         { Expand-Zip $TestZipFilePath } | Should -Throw $TestException
 
-        Should -Invoke Test-Path -Exactly 2
+        Should -Invoke Test-Path -Exactly 1
         Should -Invoke Get-ExecutableName -Exactly 1
         Should -Invoke Initialize-AppDirectory -Exactly 1
         Should -Invoke Remove-File -Exactly 1
@@ -225,7 +239,7 @@ Describe 'Expand-Zip' {
 
         { Expand-Zip $TestZipFilePath } | Should -Throw $TestException
 
-        Should -Invoke Test-Path -Exactly 2
+        Should -Invoke Test-Path -Exactly 1
         Should -Invoke Get-ExecutableName -Exactly 1
         Should -Invoke Initialize-AppDirectory -Exactly 1
         Should -Invoke Remove-File -Exactly 1
@@ -241,7 +255,7 @@ Describe 'Expand-Zip' {
 
         { Expand-Zip $TestZipFilePath } | Should -Throw $TestException
 
-        Should -Invoke Test-Path -Exactly 2
+        Should -Invoke Test-Path -Exactly 1
         Should -Invoke Get-ExecutableName -Exactly 1
         Should -Invoke Initialize-AppDirectory -Exactly 1
         Should -Invoke Remove-File -Exactly 1
@@ -257,7 +271,7 @@ Describe 'Expand-Zip' {
 
         { Expand-Zip $TestZipFilePath } | Should -Throw $TestException
 
-        Should -Invoke Test-Path -Exactly 2
+        Should -Invoke Test-Path -Exactly 1
         Should -Invoke Get-ExecutableName -Exactly 1
         Should -Invoke Initialize-AppDirectory -Exactly 1
         Should -Invoke Remove-File -Exactly 1
@@ -273,7 +287,7 @@ Describe 'Expand-Zip' {
 
         { Expand-Zip $TestZipFilePath } | Should -Throw $TestException
 
-        Should -Invoke Test-Path -Exactly 2
+        Should -Invoke Test-Path -Exactly 1
         Should -Invoke Get-ExecutableName -Exactly 1
         Should -Invoke Initialize-AppDirectory -Exactly 1
         Should -Invoke Remove-File -Exactly 1
