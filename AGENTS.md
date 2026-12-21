@@ -128,6 +128,7 @@ a time, and reaches the window only through `Invoke-OnDispatcher` ([`ui`](docs/u
 Test files live alongside source (`Foo.ps1` + `Foo.Tests.ps1`), run in parallel, and are held to
 a 90% coverage target. How a test file is set up, what to mock and what to run for real, the
 stubs for Windows-only commands and how the suite runs are in [`testing`](docs/testing.md).
+
 ## Linting
 
 PSScriptAnalyzer runs on the **built** `build/qiiwexc.ps1` and on every script under `tools/`
@@ -173,8 +174,8 @@ casing, and cmdlets and syntax that Windows PowerShell 5.1 supports.
   review reports, and the Office Installer executables `Update-FileDependency` reads. Nothing in
   it is part of the codebase and it is outside every check. Do not read through the directory to
   build context; open only the files a task points at by name. It is also where output a task
-  asks you to produce belongs (review artifacts, reworked text) unless the user names another
-  location.
+  asks you to produce belongs (a summary, a report, reworked text), under its own name, unless
+  the user names another location.
 - **Prose is British English, identifiers are whatever the platform calls them.** Comments,
   documentation and commit messages say "behaviour", "colour", "initialise"; code says `Color`,
   `Foreground`, `Initialize-AppDirectory`, because those are the names WPF and PowerShell use
@@ -191,19 +192,14 @@ casing, and cmdlets and syntax that Windows PowerShell 5.1 supports.
   hardening, structure, naming, performance - make the improvement even if it was not requested.
   Keep such improvements low-risk and scoped to what you are already touching; raise larger or
   riskier refactors with the user first.
-- Delegate research-heavy or exploration tasks to subagents where the platform supports them, and
-  save useful findings to memory.
 - Treat generated artifacts (`build/`, `build/coverage.xml`, the `vm/` images) and everything in
   `.gitignore` as out of scope for reviews, refactors and searches unless explicitly asked.
-- When asked to create a file unrelated to the changed files (a summary, a report), save it to
-  `wip/` under its own name.
 
 ## Implementation Considerations
 
 - When implementing a change, account for security, performance, edge cases and likely failure
   modes. The app runs elevated on other people's machines, so a mistake there is an
   administrator-level mistake.
-- Fix minor nearby issues when doing so is low risk and clearly improves the codebase.
 - The full test suite and the linter take minutes; if they appear slow, give them time rather
   than cutting them short, or ask the user whether to skip them.
 - When a solution behaves unreliably, add logging (`Write-LogDebug` in the app, `Write-LogInfo`
@@ -243,6 +239,5 @@ implementing it silently. Minor concerns and style preferences do not warrant bl
 ## Planning Workflow
 
 Skip planning for trivial changes and implement directly. For anything else, use the platform's
-plan mode, researching the codebase first - delegating to parallel subagents where the platform
-supports them - and ask the blocking questions during planning rather than leaving them at the
-end of the plan.
+plan mode, researching the codebase first, and ask the blocking questions during planning rather
+than leaving them at the end of the plan.
