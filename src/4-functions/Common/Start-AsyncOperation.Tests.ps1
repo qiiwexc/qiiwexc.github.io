@@ -390,6 +390,29 @@ Describe 'Update-AsyncOperationState' {
         Should -Invoke Write-FormLog -Exactly 0
         Should -Invoke Complete-AsyncOperation -Exactly 1
     }
+
+    It 'Should forward a message written while the streams are read before it completes the operation' {
+        # The last stream to be read: once it is, the operation writes one more warning and ends
+        $script:ASYNC.PS.Streams.Error = [PSCustomObject]@{}
+        $script:ASYNC.PS.Streams.Error | Add-Member -MemberType ScriptMethod -Name ReadAll -Value {
+            if (-not $script:ASYNC.Handle.IsCompleted) {
+                $script:ASYNC.PS.Streams.Warning.Add($TestStreams.Streams.Warning[1])
+                $script:ASYNC.Handle.IsCompleted = $True
+            }
+            return @()
+        }
+
+        Update-AsyncOperationState
+
+        Should -Invoke Write-FormLog -Exactly 0
+        Should -Invoke Complete-AsyncOperation -Exactly 0
+
+        Update-AsyncOperationState
+
+        Should -Invoke Write-FormLog -Exactly 1
+        Should -Invoke Write-FormLog -Exactly 1 -ParameterFilter { $Message -match 'OTHER_WARNING' }
+        Should -Invoke Complete-AsyncOperation -Exactly 1
+    }
 }
 
 Describe 'Complete-AsyncOperation' {

@@ -169,6 +169,10 @@ function New-AsyncRunspace {
 
 
 function Update-AsyncOperationState {
+    # Checked before the streams are read: an operation that ends while they are being read may have written more since,
+    # which the next tick forwards before it completes the operation
+    Set-Variable -Option Constant IsCompleted ([Bool]$script:ASYNC.Handle.IsCompleted)
+
     # ReadAll takes the records out as it returns them, so that one that fails to be forwarded is not tried again on every
     # tick. It does not wait for new ones, as enumerating the collection does while it is open, which freezes the UI
     foreach ($InformationRecord in $script:ASYNC.PS.Streams.Information.ReadAll()) {
@@ -196,7 +200,7 @@ function Update-AsyncOperationState {
         }
     }
 
-    if ($script:ASYNC.Handle.IsCompleted) {
+    if ($IsCompleted) {
         Complete-AsyncOperation
     }
 }
