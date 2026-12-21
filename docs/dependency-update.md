@@ -79,10 +79,10 @@ quarantine state from this workflow's previous run on master (the only runs it t
 and afterwards keeps the new one as the `dependency-quarantine` artifact for 30 days. It hands
 the changed `dependencies.json`, with the pull request description it wrote, to a separate job
 that force-pushes the `chore/update-dependencies` branch and opens or updates its pull request
-whenever a dependency whose `opensPullRequest` is `true` moved, then runs the `test` and `build`
-actions on the commit it pushed (by SHA, not the branch, which a later push could move) and
-reports both on that commit as commit statuses, which stand in for `ci.yml`'s checks of those
-names.
+whenever a dependency whose `opensPullRequest` is `true` moved, then runs the `test`, `lint` and
+`build` actions on the commit it pushed (by SHA, not the branch, which a later push could move)
+and reports each on that commit as a commit status, which stands in for `ci.yml`'s check of that
+name.
 
 The force-push replaces only what the workflow pushed itself. While the pull request holds
 nothing but the one commit an earlier run made, authored and committed by `github-actions[bot]`,

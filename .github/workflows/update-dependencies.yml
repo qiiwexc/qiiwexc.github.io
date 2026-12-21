@@ -192,8 +192,8 @@ jobs:
           "sha=$(git rev-parse HEAD)" >> $env:GITHUB_OUTPUT
 
   # ci.yml skips this pull request, as it changes only resources/dependencies.json, because a run
-  # it started for the bot's push would wait for approval; these two jobs check it instead, and
-  # their commit statuses stand in for ci.yml's checks of the same names. Both check out the commit
+  # it started for the bot's push would wait for approval; these jobs check it instead, and
+  # their commit statuses stand in for ci.yml's checks of the same names. Each checks out the commit
   # pushed above rather than the branch, which a later push could move, so each status is reported
   # on the commit that was actually tested. A pull request left as it was gets no new commit to check
   test:
@@ -226,8 +226,38 @@ jobs:
           gh api "repos/$env:GITHUB_REPOSITORY/statuses/$env:SHA" `
               -f state=$state -f context=test -f description="Tests $state"
 
+  lint:
+    needs: create-pull-request
+    if: needs.create-pull-request.outputs.sha != ''
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      statuses: write # Required to report the commit status on the update pull request
+    steps:
+      - name: Check out PR commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.create-pull-request.outputs.sha }}
+          persist-credentials: false
+
+      - name: Lint
+        uses: $/.github/actions/lint
+
+      - name: Report status
+        if: always()
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_STATUS: ${{ job.status }}
+          SHA: ${{ needs.create-pull-request.outputs.sha }}
+        run: |
+          $state = if ($env:JOB_STATUS -eq 'success') { 'success' } else { 'failure' }
+          gh api "repos/$env:GITHUB_REPOSITORY/statuses/$env:SHA" `
+              -f state=$state -f context=lint -f description="Lint $state"
+
   build:
-    needs: [create-pull-request, test]
+    needs: [create-pull-request, test, lint]
     if: needs.create-pull-request.outputs.sha != ''
     runs-on: windows-latest
     timeout-minutes: 15

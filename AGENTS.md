@@ -43,15 +43,15 @@ failures as environmental, not regressions.
 | Tests tagged `WIP`     | `.\test-wip.bat`                                                        |
 | Visual comparison      | `.\test-visual.bat` (tabs rendered from `HEAD` and the working tree)    |
 | Run a single test file | `Invoke-Pester -Path 'src\4-functions\Common\Start-Download.Tests.ps1'` |
-| Full build, as CI does | `.\build-ci.bat` (runs `tools\build.ps1 -Full -CI`)                     |
+| Full build and linter  | `.\build-ci.bat` (runs `tools\build.ps1 -Full -CI`)                     |
 | Dev build + run        | `.\build-dev.bat` (runs `tools\build.ps1 -Dev`)                         |
 | Update external deps   | `tools\build.ps1 -Update` (or the nightly `update-dependencies.yml`)    |
 | Release                | `.\release.bat` (or the manual `tag.yml` workflow)                      |
 
 - `-Full` builds the HTML page, the answer files, the PS1 and the launcher, and runs the linter.
   Without `-CI` it also runs the tests and the dependency update (`build.bat`,
-  `build-and-run.bat`); `-Full -CI` skips both, because CI runs the tests in their own job and
-  the update nightly.
+  `build-and-run.bat`); `-Full -CI` skips both. CI runs the tests, the linter and the build in a
+  job each, and the update nightly.
 - The dependency update rewrites `resources/dependencies.json` by rules of its own: which
   dependencies open the nightly pull request, a 7-day quarantine before a new version is
   applied, and warnings raised as annotations of the run

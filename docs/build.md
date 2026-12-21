@@ -102,3 +102,6 @@ Locally: `YY.M.D` (from current date). In CI on a tag: parsed from `$Env:GITHUB_
 top says why: keep it that way until a PSScriptAnalyzer release serialises its command lookups.
 It also fails on a rule name in `PSScriptAnalyzerSettings.psd1` that the analyzer does not have,
 which the analyzer itself would silently ignore.
+
+CI runs it in a job of its own, apart from the one that builds the released files
+([`ci`](ci.md)); `build-ci.bat` does both.

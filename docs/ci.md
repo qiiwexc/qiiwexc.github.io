@@ -1,13 +1,17 @@
 # CI/CD and releases
 
 The workflows in `.github/workflows/` share composite actions from `.github/actions/` (`test`,
-`build`, `deploy`, `release`), referenced as `$/.github/actions/<name>`. Permissions follow
-least privilege: an empty or read-only default at workflow level, specific grants per job.
+`lint`, `build`, `deploy`, `release`), referenced as `$/.github/actions/<name>`. Permissions
+follow least privilege: an empty or read-only default at workflow level, specific grants per job.
 Actions are pinned by full commit SHA with the version in a trailing comment
 (`uses: owner/action@<sha> # vX.Y.Z`); Dependabot keeps them current.
 
-- `ci.yml` chains `test → build → deploy → release`; `deploy` and `release` run for tags only.
-  `test` runs `test-with-coverage.bat` and `build` runs `build-ci.bat`. `deploy` first fails
+- `ci.yml` chains `test` and `lint` (side by side) `→ build → deploy → release`; `deploy` and
+  `release` run for tags only. `test` runs `test-with-coverage.bat`; `lint` and `build` run the
+  two halves of `build-ci.bat` (`tools\build.ps1 -Ps1 -Lint -CI`, and `-Html -Autounattend -Bat
+  -CI`). They are apart because `build` makes the files that are released: a module from the
+  PowerShell Gallery that ran in that job could change them, so nothing but this repository's own
+  code does. Pester and PSScriptAnalyzer belong in `test` and `lint`. `deploy` first fails
   unless the tagged commit is on master, then publishes an explicit file list (assembled in
   `.github/actions/deploy/action.yml`) to GitHub Pages — add new site files there — and
   `release` creates a GitHub Release with `qiiwexc.bat`, `qiiwexc.ps1`, `autounattend-*.xml` and

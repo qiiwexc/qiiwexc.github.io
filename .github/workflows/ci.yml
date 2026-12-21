@@ -33,8 +33,22 @@ jobs:
       - name: Test
         uses: $/.github/actions/test
 
+  # Apart from build, whose files are released: a linter from the PowerShell Gallery must not reach them
+  lint:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Lint
+        uses: $/.github/actions/lint
+
   build:
-    needs: test
+    needs: [test, lint]
     runs-on: windows-latest
     timeout-minutes: 15
     permissions:

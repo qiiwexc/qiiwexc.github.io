@@ -42,8 +42,8 @@ standing PR from `chore/update-dependencies`, titled
 over it, as long as it holds only the bot's own commit. Once anyone pushes to it, the PR is
 held: the nightly leaves it as it is until it is merged or closed, and what was released
 meanwhile comes in the next PR. The PR changes `resources/dependencies.json` and nothing else, and that is how
-`ci.yml` knows to skip it: the nightly workflow's own `test` and `build` jobs check it and
-report back as commit statuses.
+`ci.yml` knows to skip it: the nightly workflow's own `test`, `lint` and `build` jobs check
+it and report back as commit statuses.
 
 **Dependabot.** `.github/dependabot.yml` watches GitHub Actions only. Its one entry lists
 the root, for the workflows, and every composite action under `.github/actions/`, so a
@@ -183,8 +183,8 @@ the PR, so no run rebuilds it until it is merged or closed.
 Only when the user asks does the fix go onto `chore/update-dependencies` instead, so that
 the bump and its change merge together. The push holds the PR: the nightly stops updating
 it, so the fix stays, and newer versions wait for the PR after it. Changing more than
-`dependencies.json` now, the PR is checked by `ci.yml`, whose `test` and `build` are the
-checks to read: the nightly's statuses belong to the head before the fix. The push is the
+`dependencies.json` now, the PR is checked by `ci.yml`, whose `test`, `lint` and `build` are
+the checks to read: the nightly's statuses belong to the head before the fix. The push is the
 user's to approve, as any push is.
 
 **Worth adopting** - the release brought something this repository has an actual use
@@ -274,7 +274,7 @@ Generic advice misses all of these. Check each one that applies.
 Invoke-RestMethod "$Api/check-runs/<id>/annotations" -Headers $H | Select-Object path, start_line, message
 ```
 
-On the nightly PR, the statuses are the nightly workflow's `test` and `build`, and the only
+On the nightly PR, the statuses are the nightly workflow's `test`, `lint` and `build`, and the only
 check runs are CodeQL's, as `ci.yml` skips a pull request that changes nothing but
 `dependencies.json` (a fix pushed onto it, Step 4, brings `ci.yml`'s check runs back). On a Dependabot PR, the check runs are `ci.yml` (`deploy` and
 `release` are skipped there, as they run for tags only), CodeQL and zizmor. A combined
