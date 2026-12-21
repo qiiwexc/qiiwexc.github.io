@@ -1,3 +1,3 @@
 @echo off
 
-powershell -NoProfile -ExecutionPolicy Bypass ".\tools\build.ps1 -Dev"
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\build.ps1" -Dev
