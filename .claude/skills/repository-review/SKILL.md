@@ -79,9 +79,9 @@ rule.
   files under `vm/`, and `wip/`, which is the local scratch directory for
   downloaded dependency files and drafts. Do not read through `wip/` to build
   context; open only files the user names.
-- **No secrets in the report.** If a token or credential is committed - `.env`
-  is supposed to hold the only one, `GITHUB_TOKEN` - report _that a file at path
-  X carries one_, never its value.
+- **No secrets in the report.** Tokens belong only in the git-ignored `.env`
+  (`GITHUB_TOKEN`) and `.claude/settings.local.json`. If a token or credential is
+  committed anywhere, report _that a file at path X carries one_, never its value.
 - Prefer breadth first, then depth. Cover every area at least shallowly before
   spending the rest of the budget on the worst of it.
 
