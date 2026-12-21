@@ -10,8 +10,7 @@ function New-Label {
     $Label.Text = $Text
     $Label.FontSize = $FONT_SIZE_NORMAL
     $Label.FontFamily = [Windows.Media.FontFamily]::new($FONT_NAME)
-    $Label.SetResourceReference([Windows.Controls.TextBlock]::ForegroundProperty, 'FgColor')
-    $Label.Opacity = 0.7
+    $Label.SetResourceReference([Windows.Controls.TextBlock]::ForegroundProperty, 'LabelColor')
 
     if ($Centered) {
         $Label.HorizontalAlignment = [Windows.HorizontalAlignment]::Center

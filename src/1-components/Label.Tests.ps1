@@ -17,13 +17,17 @@ Describe 'New-Label' {
     }
 
     It 'Should add a label to its parent' {
+        $Parent.Resources['LabelColor'] = [Windows.Media.Brushes]::Teal
+
         Set-Variable -Option Constant Result ([Windows.Controls.TextBlock](New-Label $Parent $TestText))
 
         $Parent.Children.Count | Should -BeExactly 1
         $Parent.Children[0] | Should -BeExactly $Result
         $Result.Text | Should -BeExactly $TestText
         $Result.FontSize | Should -BeExactly $FONT_SIZE_NORMAL
-        $Result.Opacity | Should -BeExactly 0.7
+        # Faded by the theme's colour, which a high contrast theme does not fade, and not by its opacity
+        $Result.Foreground | Should -BeExactly ([Windows.Media.Brushes]::Teal)
+        $Result.Opacity | Should -BeExactly 1
         $Result.Margin | Should -Be ([Windows.Thickness]::new(20, 0, 0, 4))
     }
 

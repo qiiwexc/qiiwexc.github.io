@@ -110,6 +110,7 @@ Describe 'Get-ThemeColors' {
 
         $Colors.Values | ForEach-Object { $_ | Should -BeIn $SystemColors }
         $Colors['FgColor'] | Should -BeExactly (ConvertTo-HexColor ([Windows.SystemColors]::WindowTextColor))
+        $Colors['LabelColor'] | Should -BeExactly $Colors['FgColor']
         $Colors['AccentTextColor'] | Should -BeExactly (ConvertTo-HexColor ([Windows.SystemColors]::HighlightTextColor))
         $Colors['ButtonBgColor'] | Should -BeExactly (ConvertTo-HexColor ([Windows.SystemColors]::ControlColor))
         $Colors['ButtonTextColor'] | Should -BeExactly (ConvertTo-HexColor ([Windows.SystemColors]::ControlTextColor))

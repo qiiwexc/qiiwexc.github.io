@@ -57,7 +57,7 @@
             <Setter Property="FontSize" Value="$FONT_SIZE_BUTTON" />
             <Setter Property="Padding" Value="16,4" />
             <Setter Property="Margin" Value="0,4,0,4" />
-            <Setter Property="Height" Value="32" />
+            <Setter Property="MinHeight" Value="32" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="Template">
@@ -106,7 +106,7 @@
             <Setter Property="Foreground" Value="{DynamicResource FgColor}" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Width" Value="46" />
-            <Setter Property="Height" Value="32" />
+            <Setter Property="MinHeight" Value="32" />
             <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
             <Setter Property="FontSize" Value="10" />
             <Setter Property="Cursor" Value="Hand" />
@@ -319,7 +319,7 @@
 
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="32" />
+                <RowDefinition Height="Auto" MinHeight="32" />
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
@@ -336,7 +336,7 @@
                            Text="$($HOST.UI.RawUI.WindowTitle)"
                            Foreground="{DynamicResource FgColor}"
                            FontFamily="Segoe UI"
-                           FontSize="12"
+                           FontSize="$FONT_SIZE_NORMAL"
                            VerticalAlignment="Center"
                            Margin="12,0,0,0" />
 
@@ -387,7 +387,7 @@
                                  BorderThickness="0"
                                  Foreground="{DynamicResource LogFgColor}"
                                  FontFamily="Consolas"
-                                 FontSize="11"
+                                 FontSize="$FONT_SIZE_LOG"
                                  Padding="0"
                                  VerticalScrollBarVisibility="Auto">
                         <FlowDocument PagePadding="0">

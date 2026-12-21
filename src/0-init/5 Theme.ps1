@@ -84,6 +84,7 @@ function Get-HighContrastColors {
     return [Hashtable]@{
         BgColor                  = $Window
         FgColor                  = $WindowText
+        LabelColor               = $WindowText
         CardBgColor              = $Window
         BorderColor              = $WindowText
         CheckBoxBgColor          = $Window
@@ -133,6 +134,8 @@ function Get-ThemeColors {
             [Hashtable]@{
                 BgColor                  = '#f3f3f3'
                 FgColor                  = '#000000'
+                # The text colour at 70% opacity
+                LabelColor               = '#B3000000'
                 CardBgColor              = '#fbfbfb'
                 BorderColor              = '#ededed'
                 CheckBoxBgColor          = '#f5f5f5'
@@ -168,6 +171,8 @@ function Get-ThemeColors {
             [Hashtable]@{
                 BgColor                  = '#202020'
                 FgColor                  = '#ffffff'
+                # The text colour at 70% opacity
+                LabelColor               = '#B3FFFFFF'
                 CardBgColor              = '#2b2b2b'
                 BorderColor              = '#404040'
                 CheckBoxBgColor          = '#272727'

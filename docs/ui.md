@@ -77,6 +77,12 @@ and every button given a `Name` into `$BUTTONS`.
   place shows. `New-Tab` names a button's options after the button (`Start after download: Rufus`)
   and gives every button its card's title as help text; a control in `Form.ps1` without a text of
   its own sets `AutomationProperties.Name`.
+- Text follows the text size of Windows' accessibility settings, which WPF does not do on its own:
+  a font size comes from the `FONT_SIZE_*` constants, which `Get-TextScale` scales as the app
+  starts, as it does the width of a card and of the window. What holds text gets a `MinHeight`,
+  never a `Height`, or larger text is cut off.
+- Text is faded by a colour of the theme (`LabelColor`), never by `Opacity`: a high contrast theme
+  has to be able to show it in full.
 
 ## Handlers and async operations
 

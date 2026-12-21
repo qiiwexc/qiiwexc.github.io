@@ -51,3 +51,24 @@ Describe 'Get-DllIcon' -Skip:([Environment]::OSVersion.Platform -ne [PlatformID]
         $Icon.Size | Should -Be ([Drawing.SystemIcons]::Application.Size)
     }
 }
+
+Describe 'Get-TextScale' {
+    It 'Should be <Expected> for a text size of <Percentage>%' -ForEach @(
+        @{ Percentage = 100; Expected = 1 }
+        @{ Percentage = 150; Expected = 1.5 }
+        @{ Percentage = 225; Expected = 2.25 }
+        # Beyond what the settings offer
+        @{ Percentage = 0; Expected = 1 }
+        @{ Percentage = 1000; Expected = 2.25 }
+    ) {
+        Mock Get-ItemPropertyValue { return $Percentage }
+
+        Get-TextScale | Should -Be $Expected
+    }
+
+    It 'Should be 1 when the text size was never changed' {
+        Mock Get-ItemPropertyValue { throw 'Property TextScaleFactor does not exist' }
+
+        Get-TextScale | Should -Be 1
+    }
+}
