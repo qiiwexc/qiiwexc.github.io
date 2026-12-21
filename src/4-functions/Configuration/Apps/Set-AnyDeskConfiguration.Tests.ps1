@@ -6,10 +6,10 @@ BeforeAll {
 
     Set-Variable -Option Constant TestException ([String]'TEST_EXCEPTION')
 
-    Set-Variable -Option Constant CONFIG_ANYDESK ([String]'TEST_CONFIG_ANYDESK')
+    Set-Variable -Option Constant CONFIG_ANYDESK ([String]"TEST_KEY_1=NEW_1`nTEST_KEY_2=NEW_2`n")
 
     Set-Variable -Option Constant TestAppName ([String]'TEST_APP_NAME')
-    Set-Variable -Option Constant TestExistingConfig ([String]'TEST_EXISTING_CONFIG_ANYDESK')
+    Set-Variable -Option Constant TestExistingConfig ([String]"TEST_KEY_1=OLD_1`r`nTEST_KEY_3=KEPT_3")
     Set-Variable -Option Constant TestConfigPath ([String]"\\AppData\\Roaming\\$TestAppName\\user.conf$")
 }
 
@@ -38,8 +38,13 @@ Describe 'Set-AnyDeskConfiguration' {
         Should -Invoke Out-Failure -Exactly 0
     }
 
-    It 'Should configure AnyDesk with existing config' {
+    It 'Should configure AnyDesk with existing config that ends in <Name>' -ForEach @(
+        @{ Name = 'no line break'; Ending = '' }
+        @{ Name = 'LF'; Ending = "`n" }
+        @{ Name = 'CRLF'; Ending = "`r`n" }
+    ) {
         Mock Test-Path { return $True }
+        Mock Get-Content { return "$TestExistingConfig$Ending" }
 
         Set-AnyDeskConfiguration $TestAppName
 
@@ -53,9 +58,21 @@ Describe 'Set-AnyDeskConfiguration' {
         Should -Invoke Write-ConfigurationFile -Exactly 1
         Should -Invoke Write-ConfigurationFile -Exactly 1 -ParameterFilter {
             $AppName -eq $TestAppName -and
-            $Content -eq ($TestExistingConfig + $CONFIG_ANYDESK) -and
+            $Content -eq "TEST_KEY_3=KEPT_3`n$CONFIG_ANYDESK" -and
             $Path -match $TestConfigPath
         }
+        Should -Invoke Out-Success -Exactly 1
+        Should -Invoke Out-Failure -Exactly 0
+    }
+
+    It 'Should configure AnyDesk when the existing config has nothing to keep' {
+        Mock Test-Path { return $True }
+        Mock Get-Content { return "TEST_KEY_1=OLD_1`r`n" }
+
+        Set-AnyDeskConfiguration $TestAppName
+
+        Should -Invoke Write-ConfigurationFile -Exactly 1
+        Should -Invoke Write-ConfigurationFile -Exactly 1 -ParameterFilter { $Content -eq $CONFIG_ANYDESK }
         Should -Invoke Out-Success -Exactly 1
         Should -Invoke Out-Failure -Exactly 0
     }

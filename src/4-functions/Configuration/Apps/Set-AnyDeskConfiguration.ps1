@@ -9,11 +9,12 @@ function Set-AnyDeskConfiguration {
         if (Test-Path $ConfigPath) {
             Set-Variable -Option Constant CurrentConfig ([String](Get-Content $ConfigPath -Raw -Encoding UTF8 -ErrorAction Stop))
             Set-Variable -Option Constant NewKeys ([String[]]($CONFIG_ANYDESK -split '\r?\n' | Where-Object { $_ -match '=' } | ForEach-Object { ($_ -split '=', 2)[0] }))
-            Set-Variable -Option Constant FilteredLines ([String[]]($CurrentConfig -split '\r?\n' | Where-Object {
+            # Without the empty lines, one of which follows the last line break of a file that ends in one
+            Set-Variable -Option Constant FilteredLines ([String[]]@($CurrentConfig -split '\r?\n' | Where-Object {
                         [String]$key = ($_ -split '=', 2)[0]
-                        $NewKeys -notcontains $key
+                        $_ -and $NewKeys -notcontains $key
                     }))
-            Set-Variable -Option Constant MergedConfig ([String](($FilteredLines -join "`n") + $CONFIG_ANYDESK))
+            Set-Variable -Option Constant MergedConfig ([String]((@($FilteredLines) + $CONFIG_ANYDESK) -join "`n"))
         } else {
             Set-Variable -Option Constant MergedConfig ([String]$CONFIG_ANYDESK)
         }
