@@ -10,6 +10,7 @@
     . "$PSScriptRoot\..\App lifecycle\Logger.ps1"
     . "$PSScriptRoot\..\App lifecycle\Progressbar.ps1"
     . "$PSScriptRoot\Get-ChkDskYesKey.ps1"
+    . "$PSScriptRoot\Test-ChkDskIsScheduled.ps1"
 
     Set-Variable -Option Constant TestException ([String]'TEST_EXCEPTION')
 
@@ -29,11 +30,12 @@ Describe 'Start-ChkDsk' {
         Mock Write-ActivityCompleted {}
         Mock chkdsk { return @('The type of the file system is NTFS.') }
         Mock Set-Content {}
-        Mock Start-Process {}
+        Mock Start-Process { return [PSCustomObject]@{ ExitCode = 3 } }
         Mock Out-Success {}
         Mock Out-Failure {}
         # Not Y, so that only an answer in the display language passes
         Mock Get-ChkDskYesKey { return 'J' }
+        Mock Test-ChkDskIsScheduled { return $True }
     }
 
     BeforeEach {
@@ -135,6 +137,17 @@ Describe 'Start-ChkDsk' {
         Should -Invoke Write-LogWarning -Exactly 1
         Should -Invoke Out-Success -Exactly 1
         Should -Invoke Out-Failure -Exactly 0
+    }
+
+    It 'Should not report a full scan as scheduled when Windows has none scheduled' {
+        Mock Test-ChkDskIsScheduled { return $False }
+
+        Start-ChkDsk -ScheduleFullScan
+
+        Should -Invoke Write-LogWarning -Exactly 0
+        Should -Invoke Out-Success -Exactly 0
+        Should -Invoke Out-Failure -Exactly 1
+        Should -Invoke Out-Failure -Exactly 1 -ParameterFilter { $Message -like '*did not schedule the scan*exit code 3*' }
     }
 
     It 'Should handle chkdsk failure during immediate scan' {

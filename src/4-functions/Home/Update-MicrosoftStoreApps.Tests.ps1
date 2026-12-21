@@ -17,7 +17,7 @@ Describe 'Update-MicrosoftStoreApps' {
         Mock Write-LogWarning {}
         Mock Test-WindowsDebloatIsRunning {}
         Mock Get-CimInstance { return $TestAppManagement }
-        Mock Invoke-CimMethod {}
+        Mock Invoke-CimMethod { return [PSCustomObject]@{ ReturnValue = 0 } }
         Mock Out-Success {}
         Mock Out-Failure {}
     }
@@ -65,6 +65,33 @@ Describe 'Update-MicrosoftStoreApps' {
         Should -Invoke Invoke-CimMethod -Exactly 0
         Should -Invoke Out-Success -Exactly 0
         Should -Invoke Out-Failure -Exactly 1
+    }
+
+    # Neither command fails on its own then: it writes an error and goes on
+    It 'Should make every step stop at an error' {
+        Update-MicrosoftStoreApps
+
+        Should -Invoke Get-CimInstance -Exactly 1 -ParameterFilter { $ErrorAction -eq 'Stop' }
+        Should -Invoke Invoke-CimMethod -Exactly 1 -ParameterFilter { $ErrorAction -eq 'Stop' }
+    }
+
+    It 'Should not report success when Windows has nothing to start the update with' {
+        Mock Get-CimInstance {}
+
+        Update-MicrosoftStoreApps
+
+        Should -Invoke Invoke-CimMethod -Exactly 0
+        Should -Invoke Out-Success -Exactly 0
+        Should -Invoke Out-Failure -Exactly 1
+    }
+
+    It 'Should not report success when Windows refuses to start the update' {
+        Mock Invoke-CimMethod { return [PSCustomObject]@{ ReturnValue = 1 } }
+
+        Update-MicrosoftStoreApps
+
+        Should -Invoke Out-Success -Exactly 0
+        Should -Invoke Out-Failure -Exactly 1 -ParameterFilter { $Message -like '*code 1*' }
     }
 
     It 'Should handle Get-CimInstance failure' {

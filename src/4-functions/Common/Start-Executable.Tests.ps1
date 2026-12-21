@@ -21,7 +21,7 @@ Describe 'Start-Executable' {
         Mock Find-RunningProcesses {}
         Mock Write-LogWarning {}
         Mock Write-ActivityProgress {}
-        Mock Start-Process {}
+        Mock Start-Process { return [PSCustomObject]@{ ExitCode = 0 } }
         Mock Out-Success {}
         Mock Remove-File {}
     }
@@ -69,7 +69,8 @@ Describe 'Start-Executable' {
             $FilePath -eq $TestExecutable -and
             $ArgumentList -eq $TestSwitches -and
             -not $PesterBoundParameters.ContainsKey('WorkingDirectory') -and
-            $Wait -eq $True
+            $Wait -eq $True -and
+            $PassThru -eq $True
         }
         Should -Invoke Remove-File -Exactly 1
         Should -Invoke Remove-File -Exactly 1 -ParameterFilter {
@@ -77,6 +78,14 @@ Describe 'Start-Executable' {
             $Silent -eq $True
         }
         Should -Invoke Out-Success -Exactly 1
+    }
+
+    It 'Should not report success when a silent installer fails' {
+        Mock Start-Process { return [PSCustomObject]@{ ExitCode = 5 } }
+
+        { Start-Executable $TestExecutable $TestSwitches -Silent } | Should -Throw '*exit code 5*'
+
+        Should -Invoke Out-Success -Exactly 0
     }
 
     It 'Should not execute file if already running' {

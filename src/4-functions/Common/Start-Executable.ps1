@@ -20,7 +20,10 @@ function Start-Executable {
 
     if ($Switches -and $Silent) {
         Write-ActivityProgress 90 "Running '$Executable' silently..."
-        Start-Process -Wait $Executable $Switches -ErrorAction Stop
+        Set-Variable -Option Constant ExitCode ([Int](Start-Process -Wait -PassThru $Executable $Switches -ErrorAction Stop).ExitCode)
+        if ($ExitCode -ne 0) {
+            throw "It ended with exit code $ExitCode"
+        }
         Remove-File $Executable -Silent
         Out-Success
     } else {

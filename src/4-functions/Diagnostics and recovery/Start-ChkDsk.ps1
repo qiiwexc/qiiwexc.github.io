@@ -11,7 +11,11 @@ function Start-ChkDsk {
             Set-Variable -Option Constant YesKey ([String](Get-ChkDskYesKey))
             # Name the system drive explicitly — without it chkdsk targets the drive of the current directory. chkdsk by
             # its full path, as cmd looks a bare name up in the current directory first
-            Start-Process "$PATH_SYSTEM_32\cmd.exe" -ArgumentList "/c `"echo $YesKey| `"$PATH_SYSTEM_32\chkdsk.exe`" %SystemDrive% /f /r`"" -NoNewWindow -Wait -ErrorAction Stop
+            Set-Variable -Option Constant ScheduleExitCode ([Int](Start-Process "$PATH_SYSTEM_32\cmd.exe" -ArgumentList "/c `"echo $YesKey| `"$PATH_SYSTEM_32\chkdsk.exe`" %SystemDrive% /f /r`"" -NoNewWindow -Wait -PassThru -ErrorAction Stop).ExitCode)
+            # The exit code is about the check, which did not run, and not about whether it was scheduled
+            if (-not (Test-ChkDskIsScheduled)) {
+                throw "Windows did not schedule the scan (chkdsk ended with exit code $ScheduleExitCode)"
+            }
             Write-LogWarning 'Full disc scan scheduled. Please restart your computer to allow Check Disk to run before Windows starts.'
             Out-Success
         } else {
