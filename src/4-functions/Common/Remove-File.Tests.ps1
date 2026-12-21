@@ -16,10 +16,10 @@ Describe 'Remove-File' {
         Remove-File $TestFilePath
 
         Should -Invoke Test-Path -Exactly 1
-        Should -Invoke Test-Path -Exactly 1 -ParameterFilter { $Path -eq $TestFilePath }
+        Should -Invoke Test-Path -Exactly 1 -ParameterFilter { $LiteralPath -eq $TestFilePath }
         Should -Invoke Remove-Item -Exactly 1
         Should -Invoke Remove-Item -Exactly 1 -ParameterFilter {
-            $Path -eq $TestFilePath -and
+            $LiteralPath -eq $TestFilePath -and
             $Force -eq $True
         }
     }
@@ -56,5 +56,18 @@ Describe 'Remove-File' {
 
         Should -Invoke Test-Path -Exactly 1
         Should -Invoke Remove-Item -Exactly 1
+    }
+}
+
+Describe 'Remove-File with square brackets in the path' {
+    It 'Should remove that file and no other' {
+        Set-Variable -Option Constant TestRoot ([String](Get-Item 'TestDrive:\').FullName)
+        foreach ($Name in 'file [ab].txt', 'file a.txt') {
+            [IO.File]::WriteAllText("$TestRoot\$Name", 'TEST_CONTENT')
+        }
+
+        Remove-File "$TestRoot\file [ab].txt"
+
+        @(Get-ChildItem -LiteralPath $TestRoot).Name | Should -BeExactly 'file a.txt'
     }
 }

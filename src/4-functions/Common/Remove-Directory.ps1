@@ -4,11 +4,11 @@ function Remove-Directory {
         [Switch]$Silent
     )
 
-    if (Test-Path $DirectoryPath) {
+    if (Test-Path -LiteralPath $DirectoryPath) {
         if ($Silent) {
-            Remove-Item -Force -Recurse $DirectoryPath -ErrorAction Ignore
+            Remove-Item -LiteralPath $DirectoryPath -Recurse -Force -ErrorAction Ignore
         } else {
-            Remove-Item -Force -Recurse $DirectoryPath
+            Remove-Item -LiteralPath $DirectoryPath -Recurse -Force
         }
     }
 }

@@ -6,7 +6,7 @@ function Expand-Zip {
 
     Write-ActivityProgress 65 "Extracting '$ZipPath'..."
 
-    if (-not (Test-Path $ZipPath)) {
+    if (-not (Test-Path -LiteralPath $ZipPath)) {
         throw "Archive not found: $ZipPath"
     }
 
@@ -26,7 +26,7 @@ function Expand-Zip {
     Set-Variable -Option Constant TemporaryExe ([String]"$ExtractionPath\$Executable")
     Set-Variable -Option Constant TargetExe ([String]"$TargetPath\$Executable")
 
-    if (Test-Path $TargetExe) {
+    if (Test-Path -LiteralPath $TargetExe) {
         Write-LogWarning 'Previous extraction found, returning it'
         return $TargetExe
     }
@@ -44,13 +44,13 @@ function Expand-Zip {
     Write-ActivityProgress 75
 
     # Only a zip comes here: Start-DownloadUnzipAndRun extracts a download whose URL ends in '.zip'
-    Expand-Archive $ZipPath $ExtractionPath -Force -ErrorAction Stop
+    Expand-Archive -LiteralPath $ZipPath -DestinationPath $ExtractionPath -Force -ErrorAction Stop
 
     Write-ActivityProgress 80
 
     if (-not $IsDirectory) {
         if ($Temp) {
-            Move-Item -Force $TemporaryExe $TargetExe -ErrorAction Stop
+            Move-Item -LiteralPath $TemporaryExe -Destination $TargetExe -Force -ErrorAction Stop
         } else {
             Move-OutOfAppDirectory $TemporaryExe $TargetExe
         }

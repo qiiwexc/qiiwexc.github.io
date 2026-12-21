@@ -16,10 +16,10 @@ Describe 'Remove-Directory' {
         Remove-Directory $TestDirectoryPath
 
         Should -Invoke Test-Path -Exactly 1
-        Should -Invoke Test-Path -Exactly 1 -ParameterFilter { $Path -eq $TestDirectoryPath }
+        Should -Invoke Test-Path -Exactly 1 -ParameterFilter { $LiteralPath -eq $TestDirectoryPath }
         Should -Invoke Remove-Item -Exactly 1
         Should -Invoke Remove-Item -Exactly 1 -ParameterFilter {
-            $Path -eq $TestDirectoryPath -and
+            $LiteralPath -eq $TestDirectoryPath -and
             $Recurse -eq $True -and
             $Force -eq $True
         }
@@ -57,5 +57,18 @@ Describe 'Remove-Directory' {
 
         Should -Invoke Test-Path -Exactly 1
         Should -Invoke Remove-Item -Exactly 1
+    }
+}
+
+Describe 'Remove-Directory with square brackets in the path' {
+    It 'Should remove that folder and no other' {
+        Set-Variable -Option Constant TestRoot ([String](Get-Item 'TestDrive:\').FullName)
+        foreach ($Name in 'folder [ab]', 'folder a') {
+            [Void][IO.Directory]::CreateDirectory("$TestRoot\$Name\inner")
+        }
+
+        Remove-Directory "$TestRoot\folder [ab]"
+
+        @(Get-ChildItem -LiteralPath $TestRoot).Name | Should -BeExactly 'folder a'
     }
 }

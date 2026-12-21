@@ -4,10 +4,10 @@ function Test-FileChecksum {
         [Parameter(Position = 1, Mandatory)][String]$Sha256
     )
 
-    Set-Variable -Option Constant ActualHash ([String](Get-FileHash $Path -Algorithm SHA256 -ErrorAction Stop).Hash)
+    Set-Variable -Option Constant ActualHash ([String](Get-FileHash -LiteralPath $Path -Algorithm SHA256 -ErrorAction Stop).Hash)
 
     if ($ActualHash -ne $Sha256.ToUpper()) {
-        Remove-Item $Path -Force -ErrorAction SilentlyContinue
+        Remove-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue
         throw "Checksum mismatch for '$Path': expected $($Sha256.ToUpper()), got $ActualHash"
     }
 }
@@ -29,7 +29,7 @@ function Test-FileSignature {
     }
 
     if ($Signature.Status -ne 'Valid' -or $ActualSigner -ne $Signer) {
-        Remove-Item $Path -Force -ErrorAction SilentlyContinue
+        Remove-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue
         throw "Signature check failed for '$Path': expected a valid signature of '$Signer', got status '$($Signature.Status)' from '$ActualSigner'"
     }
 }
@@ -63,8 +63,8 @@ function Invoke-BitsDownload {
     } finally {
         if (-not $Completed) {
             Remove-BitsTransfer $BitsJob -ErrorAction SilentlyContinue
-            if (Test-Path $Destination) {
-                Remove-Item $Destination -Force -ErrorAction SilentlyContinue
+            if (Test-Path -LiteralPath $Destination) {
+                Remove-Item -LiteralPath $Destination -Force -ErrorAction SilentlyContinue
             }
         }
     }
@@ -99,7 +99,7 @@ function Start-Download {
         Set-Variable -Option Constant SavePath ([String]"$PATH_WORKING_DIR\$FileName")
     }
 
-    if (Test-Path $SavePath) {
+    if (Test-Path -LiteralPath $SavePath) {
         # A pinned download whose URL does not name the version keeps its file name when the pin moves
         # on, so a previous copy that no longer passes is replaced (the check deletes it) rather than refused
         [Bool]$IsCurrent = $True
@@ -157,8 +157,8 @@ function Start-Download {
 
             if (-not $UseBits) {
                 Invoke-WebRequest -Uri $URL -OutFile $TempPath -UseBasicParsing -ErrorAction Stop
-            } elseif (-not (Test-Path $TempPath) -or (Get-Item $TempPath).Length -eq 0) {
-                if (Test-Path $TempPath) { Remove-Item $TempPath -Force -ErrorAction SilentlyContinue }
+            } elseif (-not (Test-Path -LiteralPath $TempPath) -or (Get-Item -LiteralPath $TempPath).Length -eq 0) {
+                if (Test-Path -LiteralPath $TempPath) { Remove-Item -LiteralPath $TempPath -Force -ErrorAction SilentlyContinue }
                 Write-LogWarning 'BITS transfer returned empty file, retrying with WebRequest'
                 Invoke-WebRequest -Uri $URL -OutFile $TempPath -UseBasicParsing -ErrorAction Stop
             }
@@ -180,8 +180,8 @@ function Start-Download {
 
     Write-ActivityProgress 60
 
-    if (Test-Path $SavePath) {
-        [Long]$FileSize = (Get-Item $SavePath).Length
+    if (Test-Path -LiteralPath $SavePath) {
+        [Long]$FileSize = (Get-Item -LiteralPath $SavePath).Length
         if ($FileSize -lt 1KB) {
             Write-LogWarning "Downloaded file is suspiciously small ($FileSize bytes): $SavePath"
         }

@@ -30,7 +30,7 @@ BeforeAll {
 
 Describe 'Expand-Zip' {
     BeforeAll {
-        Mock Test-Path { return $True } -ParameterFilter { $Path -eq $TestZipFilePath }
+        Mock Test-Path { return $True } -ParameterFilter { $LiteralPath -eq $TestZipFilePath }
         Mock Write-ActivityProgress {}
         Mock Write-LogWarning {}
         Mock Get-ExecutableName { return $TestExeFileName }
@@ -47,7 +47,7 @@ Describe 'Expand-Zip' {
     }
 
     It 'Should throw when archive does not exist' {
-        Mock Test-Path { return $False } -ParameterFilter { $Path -eq $TestZipFilePath }
+        Mock Test-Path { return $False } -ParameterFilter { $LiteralPath -eq $TestZipFilePath }
 
         { Expand-Zip $TestZipFilePath } | Should -Throw 'Archive not found*'
 
@@ -83,7 +83,7 @@ Describe 'Expand-Zip' {
         Should -Invoke Expand-Archive -Exactly 1
         Should -Invoke Expand-Archive -Exactly 1
         Should -Invoke Expand-Archive -Exactly 1 -ParameterFilter {
-            $Path -eq $TestZipFilePath -and
+            $LiteralPath -eq $TestZipFilePath -and
             $DestinationPath -eq $TestExtractionPath -and
             $Force -eq $True
         }
@@ -108,7 +108,7 @@ Describe 'Expand-Zip' {
         Should -Invoke New-Directory -Exactly 1
         Should -Invoke Expand-Archive -Exactly 1
         Should -Invoke Expand-Archive -Exactly 1 -ParameterFilter {
-            $Path -eq $TestZipFilePath -and
+            $LiteralPath -eq $TestZipFilePath -and
             $DestinationPath -eq $TestExtractionPath -and
             $Force -eq $True
         }
@@ -116,7 +116,7 @@ Describe 'Expand-Zip' {
         Should -Invoke Move-OutOfAppDirectory -Exactly 0
         Should -Invoke Move-Item -Exactly 1
         Should -Invoke Move-Item -Exactly 1 -ParameterFilter {
-            $Path -eq $TestTemporaryExe -and
+            $LiteralPath -eq $TestTemporaryExe -and
             $Destination -eq $TestTargetExe -and
             $Force -eq $True
         }
@@ -142,7 +142,7 @@ Describe 'Expand-Zip' {
         Should -Invoke New-Directory -Exactly 1 -ParameterFilter { $Path -eq $TestExtractionPath }
         Should -Invoke Expand-Archive -Exactly 1
         Should -Invoke Expand-Archive -Exactly 1 -ParameterFilter {
-            $Path -eq $TestZipFilePath -and
+            $LiteralPath -eq $TestZipFilePath -and
             $DestinationPath -eq $TestExtractionPath -and
             $Force -eq $True
         }
@@ -173,7 +173,7 @@ Describe 'Expand-Zip' {
     }
 
     It 'Should handle Test-Path failure' {
-        Mock Test-Path { throw $TestException } -ParameterFilter { $Path -eq $TestZipFilePath }
+        Mock Test-Path { throw $TestException } -ParameterFilter { $LiteralPath -eq $TestZipFilePath }
 
         { Expand-Zip $TestZipFilePath } | Should -Throw $TestException
 

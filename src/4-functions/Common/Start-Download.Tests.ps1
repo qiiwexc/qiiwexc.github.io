@@ -77,7 +77,7 @@ Describe 'Start-Download' {
         Start-Download $TestUrl | Should -BeExactly $TestSavePath
 
         Should -Invoke Test-Path -Exactly 3
-        Should -Invoke Test-Path -Exactly 3 -ParameterFilter { $Path -eq $TestSavePath }
+        Should -Invoke Test-Path -Exactly 3 -ParameterFilter { $LiteralPath -eq $TestSavePath }
         Should -Invoke Write-LogWarning -Exactly 0
         Should -Invoke Test-NetworkConnection -Exactly 1
         Should -Invoke Initialize-AppDirectory -Exactly 1
@@ -105,7 +105,7 @@ Describe 'Start-Download' {
         Start-Download $TestUrl $TestSaveAs | Should -BeExactly $TestSavePathSaveAs
 
         Should -Invoke Test-Path -Exactly 3
-        Should -Invoke Test-Path -Exactly 3 -ParameterFilter { $Path -eq $TestSavePathSaveAs }
+        Should -Invoke Test-Path -Exactly 3 -ParameterFilter { $LiteralPath -eq $TestSavePathSaveAs }
         Should -Invoke Write-LogWarning -Exactly 0
         Should -Invoke Test-NetworkConnection -Exactly 1
         Should -Invoke Initialize-AppDirectory -Exactly 1
@@ -133,7 +133,7 @@ Describe 'Start-Download' {
         Start-Download $TestUrl -Temp | Should -BeExactly $TestSavePath
 
         Should -Invoke Test-Path -Exactly 3
-        Should -Invoke Test-Path -Exactly 3 -ParameterFilter { $Path -eq $TestTempPath }
+        Should -Invoke Test-Path -Exactly 3 -ParameterFilter { $LiteralPath -eq $TestTempPath }
         Should -Invoke Write-LogWarning -Exactly 0
         Should -Invoke Test-NetworkConnection -Exactly 1
         Should -Invoke Initialize-AppDirectory -Exactly 1
@@ -150,7 +150,7 @@ Describe 'Start-Download' {
         Start-Download $TestUrl | Should -BeExactly $TestSavePath
 
         Should -Invoke Test-Path -Exactly 1
-        Should -Invoke Test-Path -Exactly 1 -ParameterFilter { $Path -eq $TestTempPath }
+        Should -Invoke Test-Path -Exactly 1 -ParameterFilter { $LiteralPath -eq $TestTempPath }
         Should -Invoke Write-LogWarning -Exactly 1
         Should -Invoke Test-NetworkConnection -Exactly 0
         Should -Invoke Initialize-AppDirectory -Exactly 0
@@ -413,7 +413,7 @@ Describe 'Start-Download' {
         Should -Invoke Remove-BitsTransfer -Exactly 1
         # The partial download, which the job leaves in place of the file
         Should -Invoke Remove-Item -Exactly 1
-        Should -Invoke Remove-Item -Exactly 1 -ParameterFilter { $Path -eq $TestTempPath }
+        Should -Invoke Remove-Item -Exactly 1 -ParameterFilter { $LiteralPath -eq $TestTempPath }
         Should -Invoke Write-LogWarning -Exactly 1
         Should -Invoke Write-LogWarning -Exactly 1 -ParameterFilter { $Message -like "*BITS transfer error ($State): Transfer failed*" }
         Should -Invoke Invoke-WebRequest -Exactly 1
@@ -491,7 +491,7 @@ Describe 'Start-Download' {
 
         Should -Invoke Get-FileHash -Exactly 1
         Should -Invoke Get-FileHash -Exactly 1 -ParameterFilter {
-            $Path -eq $TestSavePath -and
+            $LiteralPath -eq $TestSavePath -and
             $Algorithm -eq 'SHA256'
         }
         Should -Invoke Remove-Item -Exactly 0
@@ -506,7 +506,7 @@ Describe 'Start-Download' {
 
         Should -Invoke Get-FileHash -Exactly 1
         Should -Invoke Remove-Item -Exactly 1
-        Should -Invoke Remove-Item -Exactly 1 -ParameterFilter { $Path -eq $TestSavePath }
+        Should -Invoke Remove-Item -Exactly 1 -ParameterFilter { $LiteralPath -eq $TestSavePath }
         Should -Invoke Out-Success -Exactly 0
     }
 
@@ -530,7 +530,7 @@ Describe 'Start-Download' {
         Start-Download $TestUrl -Sha256 'abc123' | Should -BeExactly $TestSavePath
 
         Should -Invoke Get-FileHash -Exactly 2
-        Should -Invoke Remove-Item -Exactly 1 -ParameterFilter { $Path -eq $TestSavePath }
+        Should -Invoke Remove-Item -Exactly 1 -ParameterFilter { $LiteralPath -eq $TestSavePath }
         Should -Invoke Write-LogWarning -Exactly 1
         Should -Invoke Write-LogWarning -Exactly 1 -ParameterFilter { $Message -like '*does not pass verification*' }
         Should -Invoke Start-BitsTransfer -Exactly 1
@@ -580,7 +580,7 @@ Describe 'Start-Download' {
 
         Should -Invoke Get-AuthenticodeSignature -Exactly 1
         Should -Invoke Remove-Item -Exactly 1
-        Should -Invoke Remove-Item -Exactly 1 -ParameterFilter { $Path -eq $TestSavePath }
+        Should -Invoke Remove-Item -Exactly 1 -ParameterFilter { $LiteralPath -eq $TestSavePath }
         Should -Invoke Out-Success -Exactly 0
     }
 
@@ -603,7 +603,7 @@ Describe 'Start-Download' {
         Start-Download $TestUrl -Signer $TestSigner | Should -BeExactly $TestSavePath
 
         Should -Invoke Get-AuthenticodeSignature -Exactly 2
-        Should -Invoke Remove-Item -Exactly 1 -ParameterFilter { $Path -eq $TestSavePath }
+        Should -Invoke Remove-Item -Exactly 1 -ParameterFilter { $LiteralPath -eq $TestSavePath }
         Should -Invoke Write-LogWarning -Exactly 1
         Should -Invoke Write-LogWarning -Exactly 1 -ParameterFilter { $Message -like '*does not pass verification*' }
         Should -Invoke Start-BitsTransfer -Exactly 1
@@ -621,5 +621,51 @@ Describe 'Start-Download' {
         Should -Invoke Start-BitsTransfer -Exactly 0
         Should -Invoke Move-OutOfAppDirectory -Exactly 0
         Should -Invoke Out-Success -Exactly 0
+    }
+}
+
+Describe 'Start-Download to a folder with square brackets in its name' {
+    BeforeAll {
+        Mock Write-ActivityProgress {}
+        Mock Write-LogWarning {}
+        Mock Test-NetworkConnection { return $True }
+        Mock Initialize-AppDirectory {}
+        Mock Out-Success {}
+        Mock Start-Sleep {}
+        # As long as a file has to be not to be called small
+        Mock Invoke-WebRequest { [IO.File]::WriteAllText($OutFile, 'A' * 1KB) }
+
+        Set-Variable -Option Constant TestHash ([String]'6ab72eeb9e77b07540897e0c8d6d23ec8eef0f8c3a47e1b3f4e93443d9536bed')
+        Set-Variable -Option Constant TestRoot ([String](Get-Item 'TestDrive:\').FullName.TrimEnd('\'))
+    }
+
+    BeforeEach {
+        [String]$PATH_APP_DIR = "$TestRoot\app"
+        [String]$PATH_WORKING_DIR = "$TestRoot\Tools [usb]"
+        foreach ($Folder in $PATH_APP_DIR, $PATH_WORKING_DIR) {
+            if ([IO.Directory]::Exists($Folder)) {
+                [IO.Directory]::Delete($Folder, $True)
+            }
+            [Void][IO.Directory]::CreateDirectory($Folder)
+        }
+        Set-Variable -Option Constant TestFile ([String]"$PATH_WORKING_DIR\$TestUrlLeaf")
+    }
+
+    It 'Should save the file there, and find it again' {
+        Start-Download $TestUrl -Sha256 $TestHash -NoBits | Should -BeExactly $TestFile
+        [IO.File]::Exists($TestFile) | Should -BeTrue
+
+        Start-Download $TestUrl -Sha256 $TestHash -NoBits | Should -BeExactly $TestFile
+
+        Should -Invoke Invoke-WebRequest -Exactly 1
+        Should -Invoke Write-LogWarning -Exactly 1 -ParameterFilter { $Message -like '*Previous download found*' }
+    }
+
+    It 'Should replace a file of an earlier version there' {
+        [IO.File]::WriteAllText($TestFile, 'EARLIER_VERSION')
+
+        Start-Download $TestUrl -Sha256 $TestHash -NoBits | Should -BeExactly $TestFile
+
+        [IO.File]::ReadAllText($TestFile) | Should -BeExactly ('A' * 1KB)
     }
 }

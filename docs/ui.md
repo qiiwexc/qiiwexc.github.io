@@ -49,6 +49,8 @@ and every button given a `Name` into `$BUTTONS`.
   rename any folder in it and put another in its place.
 - What belongs to the user leaves it through `Move-OutOfAppDirectory`, which copies rather than
   moves, because a moved file would keep the folder's permissions.
+- A path in a folder of the user's goes to a cmdlet as `-LiteralPath`: `-Path`, which a path without
+  a parameter name is, takes the square brackets in a name such as `Tools [usb]` for a wildcard.
 - `$PATH_REPORT_DIR`, in the user's temp folder, is for files the app only hands to a program
   that runs as the user, such as the battery report to the browser.
 - The tools outlive the app, so the folder is not removed as the app closes: a later start

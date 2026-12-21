@@ -4,11 +4,11 @@ function Remove-File {
         [Switch]$Silent
     )
 
-    if (Test-Path $FilePath) {
+    if (Test-Path -LiteralPath $FilePath) {
         if ($Silent) {
-            Remove-Item -Force $FilePath -ErrorAction Ignore
+            Remove-Item -LiteralPath $FilePath -Force -ErrorAction Ignore
         } else {
-            Remove-Item -Force $FilePath
+            Remove-Item -LiteralPath $FilePath -Force
         }
     }
 }
