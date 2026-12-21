@@ -73,7 +73,13 @@ if (-not $DevMode) {
 Set-Variable -Option Constant PATH_WORKING_DIR ([String]$WorkingDirectory)
 Set-Variable -Option Constant PATH_TEMP_DIR ([IO.Path]::GetTempPath())
 Set-Variable -Option Constant PATH_SYSTEM_32 ("$env:SystemRoot\System32")
-Set-Variable -Option Constant PATH_APP_DIR ([String]"$($PATH_TEMP_DIR)qiiwexc")
+# Where downloads are checked and run from. A new name on every run: Initialize-AppDirectory creates it so that only
+# administrators may change what is in it, and Remove-OldAppDirectory removes it on a later run. Not in the system's temp
+# folder: Windows Explorer gives a user full control of that one when they click Continue to open it, and with it the
+# right to rename any folder in it and put another in its place
+Set-Variable -Option Constant PATH_APP_DIR ([String]"$env:ProgramData\qiiwexc_$($PID)_$([Guid]::NewGuid().ToString('N').Substring(0, 12))")
+# For what the signed-in user opens, without elevation. Nothing is run from it
+Set-Variable -Option Constant PATH_REPORT_DIR ([String]"$($PATH_TEMP_DIR)qiiwexc")
 Set-Variable -Option Constant PATH_OFFICE_C2R_CLIENT_EXE ([String]"$env:CommonProgramFiles\Microsoft Shared\ClickToRun\OfficeC2RClient.exe")
 Set-Variable -Option Constant PATH_OOSHUTUP10 ([String]"$env:ProgramData\OOShutUp10++")
 

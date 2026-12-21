@@ -106,7 +106,9 @@ and the tests share. The build bundles every file under `src/` except the tests 
 templates from `resources/urls.json` and `resources/dependencies.json`. Every download the app
 runs is verified by SHA-256 against a `SHA256_<NAME>` key, except Ninite's installer, built per
 request and checked by its publisher's signature instead, and Snappy Driver Installer, which
-offers neither ([`build`](docs/build.md)).
+offers neither ([`build`](docs/build.md)). A file the app starts, elevated, stays in
+`$PATH_APP_DIR`, which only administrators can write to, from its check to its start
+([`ui`](docs/ui.md#the-apps-folders)).
 
 ## Source Structure (`src/`)
 

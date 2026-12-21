@@ -16,13 +16,11 @@ BeforeAll {
     Set-Variable -Option Constant TestException ([String]'TEST_EXCEPTION')
 
     Set-Variable -Option Constant PATH_TEMP_DIR ([String]'TEST_PATH_TEMP_DIR\')
-    Set-Variable -Option Constant PATH_APP_DIR ([String]"$($PATH_TEMP_DIR)qiiwexc")
 
     Set-Variable -Option Constant TestVolumeCachesKey ([String]'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\VolumeCaches')
     Set-Variable -Option Constant TestVolumeCache1 ([PSObject]@{ PsPath = 'TEST_VOLUME_CACHE_1' })
     Set-Variable -Option Constant TestVolumeCache2 ([PSObject]@{ PsPath = 'TEST_VOLUME_CACHE_2' })
 
-    Set-Variable -Option Constant TestAppDir ([PSCustomObject]@{ Name = 'qiiwexc'; FullName = $PATH_APP_DIR })
     Set-Variable -Option Constant TestTempFile ([PSCustomObject]@{ Name = 'TEST_TEMP_FILE'; FullName = "$($PATH_TEMP_DIR)TEST_TEMP_FILE" })
 }
 
@@ -40,7 +38,7 @@ Describe 'Start-Cleanup' {
         Mock Out-Success {}
         Mock Remove-Item {}
         Mock Get-ChildItem { return @($TestVolumeCache1, $TestVolumeCache2) } -ParameterFilter { $Path -eq $TestVolumeCachesKey }
-        Mock Get-ChildItem { return @($TestAppDir, $TestTempFile) } -ParameterFilter { $LiteralPath -eq $PATH_TEMP_DIR }
+        Mock Get-ChildItem { return @($TestTempFile) } -ParameterFilter { $LiteralPath -eq $PATH_TEMP_DIR }
         Mock Remove-ItemProperty {}
         Mock New-ItemProperty {}
         Mock Start-Process {}
@@ -127,12 +125,6 @@ Describe 'Start-Cleanup' {
             $Wait -eq $True
         }
         Should -Invoke Write-ActivityCompleted -Exactly 1
-    }
-
-    It "Should keep the app's own folder in the user temp folder" {
-        Start-Cleanup
-
-        Should -Invoke Remove-Item -Exactly 0 -ParameterFilter { $LiteralPath -eq $PATH_APP_DIR }
     }
 
     It 'Should remove the flags only once Disk Cleanup has finished' {

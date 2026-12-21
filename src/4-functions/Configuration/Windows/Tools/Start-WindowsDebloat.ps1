@@ -22,8 +22,7 @@ function Start-WindowsDebloat {
         return
     }
 
-    # Where the project's own launcher unpacks it too, so the two never leave separate copies behind
-    Set-Variable -Option Constant ToolPath ([String]"$($PATH_TEMP_DIR)Win11Debloat")
+    Set-Variable -Option Constant ToolPath ([String]"$PATH_APP_DIR\Win11Debloat")
 
     try {
         # The release archive pinned in dependencies.json, checked against its recorded checksum, rather

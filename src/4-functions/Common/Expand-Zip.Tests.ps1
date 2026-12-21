@@ -2,6 +2,7 @@ BeforeAll {
     . $PSCommandPath.Replace('.Tests.ps1', '.ps1')
 
     . "$PSScriptRoot\Get-ExecutableName.ps1"
+    . "$PSScriptRoot\Move-OutOfAppDirectory.ps1"
     . "$PSScriptRoot\New-Directory.ps1"
     . "$PSScriptRoot\Remove-Directory.ps1"
     . "$PSScriptRoot\Remove-File.ps1"
@@ -40,6 +41,7 @@ Describe 'Expand-Zip' {
         Mock New-Directory {}
         Mock Expand-Archive {}
         Mock Move-Item {}
+        Mock Move-OutOfAppDirectory {}
         Mock Out-Success {}
         Mock Write-LogInfo {}
     }
@@ -56,7 +58,7 @@ Describe 'Expand-Zip' {
         Should -Invoke Remove-Directory -Exactly 0
         Should -Invoke New-Directory -Exactly 0
         Should -Invoke Expand-Archive -Exactly 0
-        Should -Invoke Move-Item -Exactly 0
+        Should -Invoke Move-OutOfAppDirectory -Exactly 0
         Should -Invoke Out-Success -Exactly 0
     }
 
@@ -85,11 +87,10 @@ Describe 'Expand-Zip' {
             $DestinationPath -eq $TestExtractionPath -and
             $Force -eq $True
         }
-        Should -Invoke Move-Item -Exactly 1
-        Should -Invoke Move-Item -Exactly 1 -ParameterFilter {
+        Should -Invoke Move-OutOfAppDirectory -Exactly 1
+        Should -Invoke Move-OutOfAppDirectory -Exactly 1 -ParameterFilter {
             $Path -eq $TestTemporaryExe -and
-            $Destination -eq $TestTargetExe -and
-            $Force -eq $True
+            $Destination -eq $TestTargetExe
         }
         Should -Invoke Out-Success -Exactly 1
     }
@@ -111,6 +112,8 @@ Describe 'Expand-Zip' {
             $DestinationPath -eq $TestExtractionPath -and
             $Force -eq $True
         }
+        # Within the app's own folder, so there are no permissions to leave behind
+        Should -Invoke Move-OutOfAppDirectory -Exactly 0
         Should -Invoke Move-Item -Exactly 1
         Should -Invoke Move-Item -Exactly 1 -ParameterFilter {
             $Path -eq $TestTemporaryExe -and
@@ -143,11 +146,10 @@ Describe 'Expand-Zip' {
             $DestinationPath -eq $TestExtractionPath -and
             $Force -eq $True
         }
-        Should -Invoke Move-Item -Exactly 1
-        Should -Invoke Move-Item -Exactly 1 -ParameterFilter {
+        Should -Invoke Move-OutOfAppDirectory -Exactly 1
+        Should -Invoke Move-OutOfAppDirectory -Exactly 1 -ParameterFilter {
             $Path -eq $TestExtractionPath -and
-            $Destination -eq $PATH_WORKING_DIR -and
-            $Force -eq $True
+            $Destination -eq "$PATH_WORKING_DIR\$TestArchiveFileName"
         }
         Should -Invoke Out-Success -Exactly 1
     }
@@ -166,7 +168,7 @@ Describe 'Expand-Zip' {
         Should -Invoke Remove-Directory -Exactly 0
         Should -Invoke New-Directory -Exactly 0
         Should -Invoke Expand-Archive -Exactly 0
-        Should -Invoke Move-Item -Exactly 0
+        Should -Invoke Move-OutOfAppDirectory -Exactly 0
         Should -Invoke Out-Success -Exactly 0
     }
 
@@ -182,7 +184,7 @@ Describe 'Expand-Zip' {
         Should -Invoke Remove-Directory -Exactly 0
         Should -Invoke New-Directory -Exactly 0
         Should -Invoke Expand-Archive -Exactly 0
-        Should -Invoke Move-Item -Exactly 0
+        Should -Invoke Move-OutOfAppDirectory -Exactly 0
         Should -Invoke Out-Success -Exactly 0
     }
 
@@ -198,7 +200,7 @@ Describe 'Expand-Zip' {
         Should -Invoke Remove-Directory -Exactly 0
         Should -Invoke New-Directory -Exactly 0
         Should -Invoke Expand-Archive -Exactly 0
-        Should -Invoke Move-Item -Exactly 0
+        Should -Invoke Move-OutOfAppDirectory -Exactly 0
         Should -Invoke Out-Success -Exactly 0
     }
 
@@ -214,7 +216,7 @@ Describe 'Expand-Zip' {
         Should -Invoke Remove-Directory -Exactly 0
         Should -Invoke New-Directory -Exactly 0
         Should -Invoke Expand-Archive -Exactly 0
-        Should -Invoke Move-Item -Exactly 0
+        Should -Invoke Move-OutOfAppDirectory -Exactly 0
         Should -Invoke Out-Success -Exactly 0
     }
 
@@ -230,7 +232,7 @@ Describe 'Expand-Zip' {
         Should -Invoke Remove-Directory -Exactly 1
         Should -Invoke New-Directory -Exactly 0
         Should -Invoke Expand-Archive -Exactly 0
-        Should -Invoke Move-Item -Exactly 0
+        Should -Invoke Move-OutOfAppDirectory -Exactly 0
         Should -Invoke Out-Success -Exactly 0
     }
 
@@ -246,7 +248,7 @@ Describe 'Expand-Zip' {
         Should -Invoke Remove-Directory -Exactly 1
         Should -Invoke New-Directory -Exactly 1
         Should -Invoke Expand-Archive -Exactly 0
-        Should -Invoke Move-Item -Exactly 0
+        Should -Invoke Move-OutOfAppDirectory -Exactly 0
         Should -Invoke Out-Success -Exactly 0
     }
 
@@ -262,12 +264,12 @@ Describe 'Expand-Zip' {
         Should -Invoke Remove-Directory -Exactly 1
         Should -Invoke New-Directory -Exactly 1
         Should -Invoke Expand-Archive -Exactly 1
-        Should -Invoke Move-Item -Exactly 0
+        Should -Invoke Move-OutOfAppDirectory -Exactly 0
         Should -Invoke Out-Success -Exactly 0
     }
 
-    It 'Should handle Move-Item failure' {
-        Mock Move-Item { throw $TestException }
+    It 'Should handle Move-OutOfAppDirectory failure' {
+        Mock Move-OutOfAppDirectory { throw $TestException }
 
         { Expand-Zip $TestZipFilePath } | Should -Throw $TestException
 
@@ -278,7 +280,7 @@ Describe 'Expand-Zip' {
         Should -Invoke Remove-Directory -Exactly 1
         Should -Invoke New-Directory -Exactly 1
         Should -Invoke Expand-Archive -Exactly 1
-        Should -Invoke Move-Item -Exactly 1
+        Should -Invoke Move-OutOfAppDirectory -Exactly 1
         Should -Invoke Out-Success -Exactly 0
     }
 }

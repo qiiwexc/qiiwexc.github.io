@@ -49,11 +49,15 @@ function Expand-Zip {
     Write-ActivityProgress 80
 
     if (-not $IsDirectory) {
-        Move-Item -Force $TemporaryExe $TargetExe -ErrorAction Stop
+        if ($Temp) {
+            Move-Item -Force $TemporaryExe $TargetExe -ErrorAction Stop
+        } else {
+            Move-OutOfAppDirectory $TemporaryExe $TargetExe
+        }
         Remove-Directory $ExtractionPath
     } elseif (-not $Temp) {
         Remove-Directory "$TargetPath\$ExtractionDir"
-        Move-Item -Force $ExtractionPath $TargetPath -ErrorAction Stop
+        Move-OutOfAppDirectory $ExtractionPath "$TargetPath\$ExtractionDir"
     }
 
     Out-Success

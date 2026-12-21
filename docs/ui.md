@@ -25,14 +25,34 @@ and every button given a `Name` into `$BUTTONS`.
 
 ## Opening and closing
 
-- One copy runs at a time. Before the window opens, and so before `Initialize-App` empties the
-  app's temp folder, `Show window.ps1` takes the `Local\qiiwexc` mutex (`Enter-AppInstance`) and
-  holds it until the window has closed. It waits a few seconds for a copy that is restarting into
-  a new version; a second copy that started on its own says the app is already running and exits.
+- One copy runs at a time in a session. Before the window opens, and so before `Initialize-App`
+  empties the folder for reports, `Show window.ps1` takes the `Local\qiiwexc` mutex
+  (`Enter-AppInstance`) and holds it until the window has closed. It waits a few seconds for a copy
+  that is restarting into a new version; a second copy that started on its own says the app is
+  already running and exits.
 - Closing the window while an operation runs that its button could cancel asks first
   (`Confirm-AppExit`), and Yes cancels the operation. WPF runs every `Closing` handler even when
   one of them cancels the close, so what has to happen only once the window closes for good, such
   as `Reset-State`, is a `Closed` handler.
+
+## The app's folders
+
+- `$PATH_APP_DIR` is where downloads are checked and the tools among them started. It is a folder
+  of this run's own under `C:\ProgramData`, which `Initialize-AppDirectory` creates with write
+  access for the system and administrators only: in a folder of the user's, a program running
+  without elevation could swap a file between the check and the elevated start. Never start a
+  download elevated from anywhere else, and never add write access to it. The one exception is the
+  app itself: the launcher lies wherever the user keeps it, and unpacks the script into the user's
+  temp folder.
+- The folder is not in `C:\Windows\Temp`, although a standard user has few rights there: Windows
+  Explorer gives a user full control of it when they click Continue to open it, and then they can
+  rename any folder in it and put another in its place.
+- What belongs to the user leaves it through `Move-OutOfAppDirectory`, which copies rather than
+  moves, because a moved file would keep the folder's permissions.
+- `$PATH_REPORT_DIR`, in the user's temp folder, is for files the app only hands to a program
+  that runs as the user, such as the battery report to the browser.
+- The tools outlive the app, so the folder is not removed as the app closes: a later start
+  removes the ones no longer in use (`Remove-OldAppDirectory`).
 
 ## Keyboard
 
@@ -53,7 +73,8 @@ and every button given a `Name` into `$BUTTONS`.
   would the browser, whatever it goes on to load. `Open-InBrowser` and `Start-FromShell` hand it
   to the session's shell instead, which starts it as the signed-in user, unelevated. A local file
   goes that way only when the app runs as that user, because a standard user can elevate it with
-  an administrator's credentials, and the shell's user then cannot read the app's temp folder.
+  an administrator's credentials, and the shell's user then cannot read that administrator's temp
+  folder.
 - An error that a handler lets out reaches `Add-UnhandledErrorHandler` (`UnhandledError.ps1`),
   which logs it and keeps the window open; without it, the window would close without a word. The
   tick of a `DispatcherTimer` catches its own errors and hands them to `Write-UnhandledError`, as

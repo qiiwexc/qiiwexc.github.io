@@ -11,14 +11,14 @@ BeforeAll {
 
     Set-Variable -Option Constant TestException ([String]'TEST_EXCEPTION')
 
-    Set-Variable -Option Constant PATH_TEMP_DIR ([String]'TEST_PATH_TEMP_DIR\')
+    Set-Variable -Option Constant PATH_APP_DIR ([String]'TEST_PATH_APP_DIR')
     Set-Variable -Option Constant PATH_SYSTEM_32 ([String]'TEST_PATH_SYSTEM_32')
     Set-Variable -Option Constant CONFIG_DEBLOAT_APP_LIST ([String]'[{"AppId":"TestApp1"},{"AppId":"TestApp2"}]')
     Set-Variable -Option Constant CONFIG_DEBLOAT_PRESET_BASE ([String]"TEST_CONFIG_DEBLOAT_PRESET_BASE1`nTEST_CONFIG_DEBLOAT_PRESET_BASE2")
     Set-Variable -Option Constant CONFIG_DEBLOAT_PRESET_PERSONALIZATION ([String]"TEST_CONFIG_DEBLOAT_PRESET_PERSONALIZATION1`nTEST_CONFIG_DEBLOAT_PRESET_PERSONALIZATION2")
 
     Set-Variable -Option Constant TestZipPath ([String]'TEST_PATH_APP_DIR\Win11Debloat.zip')
-    Set-Variable -Option Constant TestToolPath ([String]'TEST_PATH_TEMP_DIR\Win11Debloat')
+    Set-Variable -Option Constant TestToolPath ([String]'TEST_PATH_APP_DIR\Win11Debloat')
     Set-Variable -Option Constant TestScriptPath ([String]"$TestToolPath\Win11Debloat.ps1")
     Set-Variable -Option Constant TestUserDataPath ([String]"$env:LocalAppData\Win11Debloat")
     Set-Variable -Option Constant TestSettingsPath ([String]"$TestUserDataPath\LastUsedSettings.json")

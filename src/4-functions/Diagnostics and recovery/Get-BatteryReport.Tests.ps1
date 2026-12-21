@@ -6,20 +6,20 @@ BeforeAll {
     . $PSCommandPath.Replace('.Tests.ps1', '.ps1')
 
     . "$PSScriptRoot\..\Common\Open-InBrowser.ps1"
-    . "$PSScriptRoot\..\App lifecycle\Initialize-AppDirectory.ps1"
+    . "$PSScriptRoot\..\Common\New-Directory.ps1"
     . "$PSScriptRoot\..\App lifecycle\Logger.ps1"
 
     Set-Variable -Option Constant TestException ([String]'TEST_EXCEPTION')
 
-    Set-Variable -Option Constant PATH_APP_DIR ([String]'TEST_PATH_APP_DIR')
+    Set-Variable -Option Constant PATH_REPORT_DIR ([String]'TEST_PATH_REPORT_DIR')
 
-    Set-Variable -Option Constant TestReportPath ([String]"$PATH_APP_DIR\battery_report.html")
+    Set-Variable -Option Constant TestReportPath ([String]"$PATH_REPORT_DIR\battery_report.html")
 }
 
 Describe 'Get-BatteryReport' {
     BeforeAll {
         Mock Write-LogInfo {}
-        Mock Initialize-AppDirectory {}
+        Mock New-Directory {}
         Mock powercfg {}
         Mock Open-InBrowser {}
         Mock Out-Success {}
@@ -33,7 +33,8 @@ Describe 'Get-BatteryReport' {
     It 'Should export and open battery report' {
         Get-BatteryReport
 
-        Should -Invoke Initialize-AppDirectory -Exactly 1
+        Should -Invoke New-Directory -Exactly 1
+        Should -Invoke New-Directory -Exactly 1 -ParameterFilter { $Path -eq $PATH_REPORT_DIR }
         Should -Invoke powercfg -Exactly 1
         Should -Invoke powercfg -Exactly 1 -ParameterFilter {
             $args[0] -eq '/BatteryReport' -and
@@ -57,12 +58,12 @@ Describe 'Get-BatteryReport' {
         Should -Invoke Out-Failure -Exactly 1 -ParameterFilter { $Message -like '*exited with code 1*' }
     }
 
-    It 'Should handle Initialize-AppDirectory failure' {
-        Mock Initialize-AppDirectory { throw $TestException }
+    It 'Should handle New-Directory failure' {
+        Mock New-Directory { throw $TestException }
 
         Get-BatteryReport
 
-        Should -Invoke Initialize-AppDirectory -Exactly 1
+        Should -Invoke New-Directory -Exactly 1
         Should -Invoke powercfg -Exactly 0
         Should -Invoke Open-InBrowser -Exactly 0
         Should -Invoke Out-Success -Exactly 0
@@ -74,7 +75,7 @@ Describe 'Get-BatteryReport' {
 
         Get-BatteryReport
 
-        Should -Invoke Initialize-AppDirectory -Exactly 1
+        Should -Invoke New-Directory -Exactly 1
         Should -Invoke powercfg -Exactly 1
         Should -Invoke Open-InBrowser -Exactly 0
         Should -Invoke Out-Success -Exactly 0

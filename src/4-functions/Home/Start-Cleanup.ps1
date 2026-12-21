@@ -9,7 +9,8 @@ function Start-Cleanup {
         return
     }
 
-    # Both run from the temp folders the cleanup empties: Win11Debloat from the user's, MAS from the system's
+    # Both may run from the temp folders the cleanup empties: MAS from the system's, Win11Debloat, when its own launcher
+    # started it, from the user's
     if (Test-WindowsDebloatIsRunning) {
         Write-LogWarning 'Windows debloat utility is currently running. Please wait for it to finish before starting the cleanup process.'
         return
@@ -32,9 +33,7 @@ function Start-Cleanup {
     Out-Success
 
     Write-ActivityProgress 30 'Clearing user temp folder...'
-    # Except the app's own folder, which holds what it downloaded, and from which the tools it started may still run
-    Set-Variable -Option Constant AppDirName ([String](Split-Path -Leaf $PATH_APP_DIR))
-    foreach ($Item in @(Get-ChildItem -LiteralPath $PATH_TEMP_DIR -Force -ErrorAction Ignore | Where-Object { $_.Name -ne $AppDirName })) {
+    foreach ($Item in @(Get-ChildItem -LiteralPath $PATH_TEMP_DIR -Force -ErrorAction Ignore)) {
         Remove-Item -LiteralPath $Item.FullName -Recurse -Force -ErrorAction Ignore
     }
     Out-Success

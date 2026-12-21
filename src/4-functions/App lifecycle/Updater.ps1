@@ -83,7 +83,7 @@ function Get-NewVersion {
         Set-Variable -Option Constant DownloadedFile ([String]"$PATH_APP_DIR\qiiwexc.bat")
         Set-Variable -Option Constant ChecksumsFile ([String]"$PATH_APP_DIR\SHA256SUMS.txt")
 
-        # Download to the temp directory first, so a failed or tampered download never replaces the working version
+        # Download to the app's own folder first, so a failed or tampered download never replaces the working version
         Invoke-WebRequest -UseBasicParsing -Uri '{URL_BAT_FILE_UPDATE}' -OutFile $DownloadedFile -TimeoutSec 60 -ErrorAction Stop
         Invoke-WebRequest -UseBasicParsing -Uri '{URL_CHECKSUMS_FILE}' -OutFile $ChecksumsFile -TimeoutSec 15 -ErrorAction Stop
 
@@ -95,7 +95,7 @@ function Get-NewVersion {
 
         Test-FileChecksum $DownloadedFile $ChecksumMatch.Groups[1].Value
 
-        Move-Item -Force $DownloadedFile $AppBatFile -ErrorAction Stop
+        Move-OutOfAppDirectory $DownloadedFile $AppBatFile
 
         Out-Success
         return $True

@@ -45,7 +45,7 @@ Describe 'Expand-WindowsDebloat' {
         Get-Content -LiteralPath "$ToolPath\Win11Debloat.ps1" | Should -BeExactly 'Win11Debloat-1.0\Win11Debloat.ps1'
         Test-Path -LiteralPath "$ToolPath\Config\Apps.json" | Should -BeTrue
         Test-Path -LiteralPath "$ToolPath\Scripts\Main.ps1" | Should -BeTrue
-        Test-Path -LiteralPath "$PATH_APP_DIR\Win11Debloat" | Should -BeFalse
+        Test-Path -LiteralPath "$PATH_APP_DIR\Win11Debloat extracted" | Should -BeFalse
     }
 
     It 'Should replace everything an earlier version left in the tool folder' {
@@ -68,7 +68,7 @@ Describe 'Expand-WindowsDebloat' {
     It 'Should not mix in what an interrupted extraction left behind' {
         Set-Variable -Option Constant ZipPath ([String](New-TestArchive 'leftover' $TestToolFiles))
         Set-Variable -Option Constant ToolPath ([String]"$TestDrive\tool-leftover")
-        $Null = New-Item -ItemType File -Force "$PATH_APP_DIR\Win11Debloat\Win11Debloat-0.9\Win11Debloat.ps1" -Value 'OLD'
+        $Null = New-Item -ItemType File -Force "$PATH_APP_DIR\Win11Debloat extracted\Win11Debloat-0.9\Win11Debloat.ps1" -Value 'OLD'
 
         Expand-WindowsDebloat $ZipPath $ToolPath
 

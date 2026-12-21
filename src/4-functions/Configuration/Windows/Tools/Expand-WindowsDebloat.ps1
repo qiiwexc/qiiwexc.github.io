@@ -12,7 +12,7 @@ function Expand-WindowsDebloat {
         Get-ChildItem -LiteralPath $ToolPath -Force -ErrorAction Stop | Remove-Item -Recurse -Force -ErrorAction Stop
     }
 
-    Set-Variable -Option Constant StagingPath ([String]"$PATH_APP_DIR\Win11Debloat")
+    Set-Variable -Option Constant StagingPath ([String]"$PATH_APP_DIR\Win11Debloat extracted")
 
     Remove-Directory $StagingPath
     Expand-Archive -LiteralPath $ZipPath -DestinationPath $StagingPath -Force -ErrorAction Stop

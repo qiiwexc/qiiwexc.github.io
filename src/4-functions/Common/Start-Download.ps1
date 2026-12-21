@@ -175,7 +175,7 @@ function Start-Download {
     Write-ActivityProgress 55
 
     if (-not $Temp) {
-        Move-Item -Force $TempPath $SavePath -ErrorAction Stop
+        Move-OutOfAppDirectory $TempPath $SavePath
     }
 
     Write-ActivityProgress 60

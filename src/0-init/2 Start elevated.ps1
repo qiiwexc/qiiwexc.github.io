@@ -7,8 +7,8 @@ function Get-ElevationArguments {
     )
 
     # The script waits in the user's temp folder while the elevation prompt is open, where anything that runs
-    # as that user can replace it. So the elevated process runs a copy in the system's temp folder, which a
-    # standard user can neither change nor find by name, and only if it is the file hashed before asking.
+    # as that user can replace it. So the elevated process runs a copy in ProgramData, which a standard user
+    # can neither change nor find by name, and only if it is the file hashed before asking.
     # The command reaches PowerShell as one argument in double quotes and has none of its own: the paths are
     # single-quoted literals, in which only the apostrophes PowerShell takes for quotes (C:\Users\O'Brien, and
     # the typographic ones) need escaping. A trailing backslash (a drive root such as 'E:\') is dropped, as the
@@ -23,7 +23,7 @@ function Get-ElevationArguments {
 
     Set-Variable -Option Constant Command (
         [String](
-            "`$Copy = Join-Path `$env:SystemRoot ('Temp\qiiwexc_' + [Guid]::NewGuid() + '.ps1'); " +
+            "`$Copy = Join-Path `$env:ProgramData ('qiiwexc_' + [Guid]::NewGuid() + '.ps1'); " +
             'try { ' +
             "Copy-Item -LiteralPath '$Source' -Destination `$Copy -ErrorAction Stop; " +
             "if ((Get-FileHash -LiteralPath `$Copy -Algorithm SHA256).Hash -ne '$Sha256') { throw 'The script was changed while it waited for elevation' }; " +

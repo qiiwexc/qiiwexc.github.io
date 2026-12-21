@@ -1,7 +1,7 @@
 Set-Variable -Scope Script -Name APP_INSTANCE -Value $Null
 
-# One copy of the app at a time: each one empties the app's temp folder as it starts, from which another may be
-# downloading or running a tool. A copy restarting into a new version is given a few seconds to exit first.
+# One copy of the app at a time: two would change the same settings at once, and each one empties the folders it shares
+# with the others as it starts. A copy restarting into a new version is given a few seconds to exit first.
 # Returns whether this copy may run; it then holds the mutex until Exit-AppInstance
 function Enter-AppInstance {
     param(

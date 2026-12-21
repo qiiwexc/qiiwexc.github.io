@@ -1,6 +1,7 @@
 BeforeAll {
     . $PSCommandPath.Replace('.Tests.ps1', '.ps1')
 
+    . "$PSScriptRoot\..\Common\Move-OutOfAppDirectory.ps1"
     . "$PSScriptRoot\..\Common\Network.ps1"
     . "$PSScriptRoot\..\Common\Start-Download.ps1"
     . "$PSScriptRoot\Initialize-AppDirectory.ps1"
@@ -146,7 +147,7 @@ Describe 'Get-NewVersion' {
         Mock Invoke-WebRequest {}
         Mock Get-Content { return $TestChecksums }
         Mock Test-FileChecksum {}
-        Mock Move-Item {}
+        Mock Move-OutOfAppDirectory {}
         Mock Out-Failure {}
         Mock Out-Success {}
     }
@@ -175,11 +176,10 @@ Describe 'Get-NewVersion' {
             $Path -eq $TestDownloadedFile -and
             $Sha256 -eq $TestChecksum
         }
-        Should -Invoke Move-Item -Exactly 1
-        Should -Invoke Move-Item -Exactly 1 -ParameterFilter {
+        Should -Invoke Move-OutOfAppDirectory -Exactly 1
+        Should -Invoke Move-OutOfAppDirectory -Exactly 1 -ParameterFilter {
             $Path -eq $TestDownloadedFile -and
-            $Destination -eq $TestAppBatFile -and
-            $Force -eq $True
+            $Destination -eq $TestAppBatFile
         }
         Should -Invoke Out-Failure -Exactly 0
         Should -Invoke Out-Success -Exactly 1
@@ -191,7 +191,7 @@ Describe 'Get-NewVersion' {
         Get-NewVersion $TestAppBatFile | Should -BeFalse
 
         Should -Invoke Invoke-WebRequest -Exactly 0
-        Should -Invoke Move-Item -Exactly 0
+        Should -Invoke Move-OutOfAppDirectory -Exactly 0
         Should -Invoke Out-Failure -Exactly 0
         Should -Invoke Out-Success -Exactly 0
     }
@@ -202,7 +202,7 @@ Describe 'Get-NewVersion' {
         Get-NewVersion $TestAppBatFile | Should -BeFalse
 
         Should -Invoke Test-FileChecksum -Exactly 0
-        Should -Invoke Move-Item -Exactly 0
+        Should -Invoke Move-OutOfAppDirectory -Exactly 0
         Should -Invoke Out-Failure -Exactly 1
         Should -Invoke Out-Success -Exactly 0
     }
@@ -213,7 +213,7 @@ Describe 'Get-NewVersion' {
         Get-NewVersion $TestAppBatFile | Should -BeFalse
 
         Should -Invoke Test-FileChecksum -Exactly 1
-        Should -Invoke Move-Item -Exactly 0
+        Should -Invoke Move-OutOfAppDirectory -Exactly 0
         Should -Invoke Out-Failure -Exactly 1
         Should -Invoke Out-Success -Exactly 0
     }
@@ -243,17 +243,17 @@ Describe 'Get-NewVersion' {
 
         Should -Invoke Invoke-WebRequest -Exactly 1
         Should -Invoke Test-FileChecksum -Exactly 0
-        Should -Invoke Move-Item -Exactly 0
+        Should -Invoke Move-OutOfAppDirectory -Exactly 0
         Should -Invoke Out-Failure -Exactly 1
         Should -Invoke Out-Success -Exactly 0
     }
 
-    It 'Should handle Move-Item failure' {
-        Mock Move-Item { throw $TestException }
+    It 'Should handle Move-OutOfAppDirectory failure' {
+        Mock Move-OutOfAppDirectory { throw $TestException }
 
         Get-NewVersion $TestAppBatFile | Should -BeFalse
 
-        Should -Invoke Move-Item -Exactly 1
+        Should -Invoke Move-OutOfAppDirectory -Exactly 1
         Should -Invoke Out-Failure -Exactly 1
         Should -Invoke Out-Success -Exactly 0
     }

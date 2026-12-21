@@ -8,7 +8,7 @@ foreach ($Tab in @($TAB_HOME, $TAB_INSTALLS, $TAB_CONFIGURATION, $TAB_DIAGNOSTIC
 
 Add-UnhandledErrorHandler $FORM.Dispatcher
 
-# One copy at a time, settled before the window opens and the app empties its temp folder
+# One copy at a time, settled before the window opens and the app empties the folders its copies share
 if (Enter-AppInstance) {
     try {
         [Void]$FORM.ShowDialog()

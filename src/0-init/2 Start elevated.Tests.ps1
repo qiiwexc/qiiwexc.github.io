@@ -20,12 +20,12 @@ Describe 'Get-ElevationArguments' {
         $Result[4].Trim('"') | Should -Not -BeLike '*"*'
     }
 
-    It 'Should check the copy against the hash and run it from the system temp folder' {
+    It 'Should check the copy against the hash and run it from ProgramData' {
         Set-Variable -Option Constant Result ([String](Get-ElevationArguments $TestScriptPath $TestSha256 'C:\Some Dir')[-1])
 
         $Result | Should -BeLike "*Copy-Item -LiteralPath '$TestScriptPath'*"
         $Result | Should -BeLike "*-ne '$TestSha256'*"
-        $Result | Should -BeLike "*Join-Path `$env:SystemRoot ('Temp\qiiwexc_'*"
+        $Result | Should -BeLike "*Join-Path `$env:ProgramData ('qiiwexc_'*"
         $Result | Should -BeLike "*& `$Copy -WorkingDirectory 'C:\Some Dir'*"
         $Result | Should -Not -BeLike '*-DevMode*'
     }
@@ -73,7 +73,7 @@ Describe 'Get-ElevationArguments' {
             [String[]]$Received = (Get-Content -LiteralPath $OutputFile -Encoding UTF8 -Raw).Trim().Split('|')
             $Received[0] | Should -BeExactly $Expected
             $Received[1] | Should -BeExactly 'True'
-            $Received[2] | Should -BeLike "$env:SystemRoot\Temp\qiiwexc_*.ps1"
+            $Received[2] | Should -BeLike "$env:ProgramData\qiiwexc_*.ps1"
             Test-Path -LiteralPath $Received[2] | Should -BeFalse
         }
 

@@ -2,9 +2,9 @@ function Get-BatteryReport {
     try {
         Write-LogInfo 'Exporting battery report...'
 
-        Set-Variable -Option Constant ReportPath ([String]"$PATH_APP_DIR\battery_report.html")
+        Set-Variable -Option Constant ReportPath ([String]"$PATH_REPORT_DIR\battery_report.html")
 
-        Initialize-AppDirectory
+        New-Directory $PATH_REPORT_DIR
 
         powercfg /BatteryReport /Output $ReportPath
 

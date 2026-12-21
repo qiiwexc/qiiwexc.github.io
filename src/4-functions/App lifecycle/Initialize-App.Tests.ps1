@@ -14,7 +14,7 @@ BeforeAll {
     Set-Variable -Option Constant TestException ([String]'TEST_EXCEPTION')
 
     Set-Variable -Option Constant PATH_OOSHUTUP10 ([String]'TEST_OOSHUTUP10')
-    Set-Variable -Option Constant PATH_APP_DIR ([String]'TEST_APP_DIR')
+    Set-Variable -Option Constant PATH_REPORT_DIR ([String]'TEST_REPORT_DIR')
 
     Set-Variable -Option Constant TestDate ([String]'TEST_DATE')
 }
@@ -53,12 +53,13 @@ Describe 'Initialize-App' {
             $Silent -eq $True
         }
         Should -Invoke Remove-Directory -Exactly 1 -ParameterFilter {
-            $DirectoryPath -eq $PATH_APP_DIR -and
+            $DirectoryPath -eq $PATH_REPORT_DIR -and
             $Silent -eq $True
         }
         Should -Invoke Initialize-AppDirectory -Exactly 1
         Should -Invoke Start-AsyncOperation -Exactly 1
         Should -Invoke Start-AsyncOperation -Exactly 1 -ParameterFilter {
+            $Operation.ToString() -match 'Remove-OldAppDirectory' -and
             $Operation.ToString() -match 'Get-SystemInformation' -and
             $Operation.ToString() -match 'Update-App' -and
             $Variables.DevMode -eq $False -and

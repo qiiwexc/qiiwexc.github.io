@@ -8,6 +8,7 @@ BeforeAll {
 
     . $PSCommandPath.Replace('.Tests.ps1', '.ps1')
 
+    . "$PSScriptRoot\Move-OutOfAppDirectory.ps1"
     . "$PSScriptRoot\Network.ps1"
     . "$PSScriptRoot\..\App lifecycle\Initialize-AppDirectory.ps1"
     . "$PSScriptRoot\..\App lifecycle\Logger.ps1"
@@ -57,7 +58,7 @@ Describe 'Start-Download' {
         Mock Remove-BitsTransfer {}
         Mock Remove-Item {}
         Mock Start-Sleep {}
-        Mock Move-Item {}
+        Mock Move-OutOfAppDirectory {}
         Mock Out-Success {}
         Mock Get-AuthenticodeSignature { return New-TestSignature 'Valid' $TestSigner }
     }
@@ -90,11 +91,10 @@ Describe 'Start-Download' {
         Should -Invoke Get-Item -Exactly 2
         Should -Invoke Invoke-WebRequest -Exactly 0
         Should -Invoke Start-Sleep -Exactly 0
-        Should -Invoke Move-Item -Exactly 1
-        Should -Invoke Move-Item -Exactly 1 -ParameterFilter {
+        Should -Invoke Move-OutOfAppDirectory -Exactly 1
+        Should -Invoke Move-OutOfAppDirectory -Exactly 1 -ParameterFilter {
             $Path -eq $TestTempPath -and
-            $Destination -eq $TestSavePath -and
-            $Force -eq $True
+            $Destination -eq $TestSavePath
         }
         Should -Invoke Out-Success -Exactly 1
     }
@@ -119,11 +119,10 @@ Describe 'Start-Download' {
         Should -Invoke Get-Item -Exactly 2
         Should -Invoke Invoke-WebRequest -Exactly 0
         Should -Invoke Start-Sleep -Exactly 0
-        Should -Invoke Move-Item -Exactly 1
-        Should -Invoke Move-Item -Exactly 1 -ParameterFilter {
+        Should -Invoke Move-OutOfAppDirectory -Exactly 1
+        Should -Invoke Move-OutOfAppDirectory -Exactly 1 -ParameterFilter {
             $Path -eq $TestTempPathSaveAs -and
-            $Destination -eq $TestSavePathSaveAs -and
-            $Force -eq $True
+            $Destination -eq $TestSavePathSaveAs
         }
         Should -Invoke Out-Success -Exactly 1
     }
@@ -143,7 +142,7 @@ Describe 'Start-Download' {
         Should -Invoke Get-Item -Exactly 2
         Should -Invoke Invoke-WebRequest -Exactly 0
         Should -Invoke Start-Sleep -Exactly 0
-        Should -Invoke Move-Item -Exactly 0
+        Should -Invoke Move-OutOfAppDirectory -Exactly 0
         Should -Invoke Out-Success -Exactly 1
     }
 
@@ -157,7 +156,7 @@ Describe 'Start-Download' {
         Should -Invoke Initialize-AppDirectory -Exactly 0
         Should -Invoke Start-BitsTransfer -Exactly 0
         Should -Invoke Start-Sleep -Exactly 0
-        Should -Invoke Move-Item -Exactly 0
+        Should -Invoke Move-OutOfAppDirectory -Exactly 0
         Should -Invoke Out-Success -Exactly 0
     }
 
@@ -174,7 +173,7 @@ Describe 'Start-Download' {
         Should -Invoke Initialize-AppDirectory -Exactly 0
         Should -Invoke Start-BitsTransfer -Exactly 0
         Should -Invoke Start-Sleep -Exactly 0
-        Should -Invoke Move-Item -Exactly 0
+        Should -Invoke Move-OutOfAppDirectory -Exactly 0
         Should -Invoke Out-Success -Exactly 0
     }
 
@@ -196,7 +195,7 @@ Describe 'Start-Download' {
         Should -Invoke Start-BitsTransfer -Exactly 1
         Should -Invoke Complete-BitsTransfer -Exactly 1
         Should -Invoke Start-Sleep -Exactly 0
-        Should -Invoke Move-Item -Exactly 1
+        Should -Invoke Move-OutOfAppDirectory -Exactly 1
         Should -Invoke Out-Success -Exactly 0
     }
 
@@ -211,7 +210,7 @@ Describe 'Start-Download' {
         Should -Invoke Initialize-AppDirectory -Exactly 0
         Should -Invoke Start-BitsTransfer -Exactly 0
         Should -Invoke Start-Sleep -Exactly 0
-        Should -Invoke Move-Item -Exactly 0
+        Should -Invoke Move-OutOfAppDirectory -Exactly 0
         Should -Invoke Out-Success -Exactly 0
     }
 
@@ -228,7 +227,7 @@ Describe 'Start-Download' {
         Should -Invoke Initialize-AppDirectory -Exactly 0
         Should -Invoke Start-BitsTransfer -Exactly 0
         Should -Invoke Start-Sleep -Exactly 0
-        Should -Invoke Move-Item -Exactly 0
+        Should -Invoke Move-OutOfAppDirectory -Exactly 0
         Should -Invoke Out-Success -Exactly 0
     }
 
@@ -245,7 +244,7 @@ Describe 'Start-Download' {
         Should -Invoke Initialize-AppDirectory -Exactly 1
         Should -Invoke Start-BitsTransfer -Exactly 0
         Should -Invoke Start-Sleep -Exactly 0
-        Should -Invoke Move-Item -Exactly 0
+        Should -Invoke Move-OutOfAppDirectory -Exactly 0
         Should -Invoke Out-Success -Exactly 0
     }
 
@@ -269,7 +268,7 @@ Describe 'Start-Download' {
         Should -Invoke Invoke-WebRequest -Exactly 2
         Should -Invoke Get-Item -Exactly 1
         Should -Invoke Start-Sleep -Exactly 1
-        Should -Invoke Move-Item -Exactly 1
+        Should -Invoke Move-OutOfAppDirectory -Exactly 1
         Should -Invoke Out-Success -Exactly 1
     }
 
@@ -291,7 +290,7 @@ Describe 'Start-Download' {
             $OutFile -eq $TestTempPath
         }
         Should -Invoke Start-Sleep -Exactly 0
-        Should -Invoke Move-Item -Exactly 1
+        Should -Invoke Move-OutOfAppDirectory -Exactly 1
         Should -Invoke Out-Success -Exactly 1
     }
 
@@ -331,12 +330,12 @@ Describe 'Start-Download' {
         Should -Invoke Start-BitsTransfer -Exactly 1
         Should -Invoke Invoke-WebRequest -Exactly 3
         Should -Invoke Start-Sleep -Exactly 2
-        Should -Invoke Move-Item -Exactly 0
+        Should -Invoke Move-OutOfAppDirectory -Exactly 0
         Should -Invoke Out-Success -Exactly 0
     }
 
-    It 'Should handle Move-Item failure' {
-        Mock Move-Item { throw $TestException }
+    It 'Should handle Move-OutOfAppDirectory failure' {
+        Mock Move-OutOfAppDirectory { throw $TestException }
 
         [Int]$FileAppearsAtCall = 2
 
@@ -350,7 +349,7 @@ Describe 'Start-Download' {
         Should -Invoke Complete-BitsTransfer -Exactly 1
         Should -Invoke Get-Item -Exactly 1
         Should -Invoke Start-Sleep -Exactly 0
-        Should -Invoke Move-Item -Exactly 1
+        Should -Invoke Move-OutOfAppDirectory -Exactly 1
         Should -Invoke Out-Success -Exactly 0
     }
 
@@ -371,7 +370,7 @@ Describe 'Start-Download' {
             $UseBasicParsing -eq $True
         }
         Should -Invoke Write-LogWarning -Exactly 2
-        Should -Invoke Move-Item -Exactly 1
+        Should -Invoke Move-OutOfAppDirectory -Exactly 1
         Should -Invoke Out-Success -Exactly 1
     }
 
@@ -394,7 +393,7 @@ Describe 'Start-Download' {
             $UseBasicParsing -eq $True
         }
         Should -Invoke Start-Sleep -Exactly 0
-        Should -Invoke Move-Item -Exactly 1
+        Should -Invoke Move-OutOfAppDirectory -Exactly 1
         Should -Invoke Out-Success -Exactly 1
     }
 
@@ -418,7 +417,7 @@ Describe 'Start-Download' {
         Should -Invoke Write-LogWarning -Exactly 1
         Should -Invoke Write-LogWarning -Exactly 1 -ParameterFilter { $Message -like "*BITS transfer error ($State): Transfer failed*" }
         Should -Invoke Invoke-WebRequest -Exactly 1
-        Should -Invoke Move-Item -Exactly 1
+        Should -Invoke Move-OutOfAppDirectory -Exactly 1
         Should -Invoke Out-Success -Exactly 1
     }
 
@@ -480,7 +479,7 @@ Describe 'Start-Download' {
 
         Should -Invoke Start-BitsTransfer -Exactly 1
         Should -Invoke Complete-BitsTransfer -Exactly 1
-        Should -Invoke Move-Item -Exactly 1
+        Should -Invoke Move-OutOfAppDirectory -Exactly 1
         Should -Invoke Out-Success -Exactly 1
     }
 
@@ -620,7 +619,7 @@ Describe 'Start-Download' {
 
         Should -Invoke Invoke-WebRequest -Exactly 3
         Should -Invoke Start-BitsTransfer -Exactly 0
-        Should -Invoke Move-Item -Exactly 0
+        Should -Invoke Move-OutOfAppDirectory -Exactly 0
         Should -Invoke Out-Success -Exactly 0
     }
 }
