@@ -27,7 +27,7 @@ skips those silently) is a change needed first: compare the presets' names with
 ## O&O ShutUp10's embedded configs
 
 `OOShutUp10 base.cfg` and `OOShutUp10 personalization.cfg` (the one the "+ Personalization
-settings" checkbox picks) name the version that exported them in their headers (`V3.7.1143`).
+settings" checkbox picks) name the version that exported them in their headers (`V3.8.1146`).
 ShutUp10 is a pinned download, so exporting both configs again with the new version is a change
 needed first, and they reach users together with it at the next release. Its version is the full
 build number the homepage prints, because the versioned file's URL needs it, and the file is
@@ -35,7 +35,11 @@ O&O's own winget package, the same bytes as the unversioned `OOSU10.exe` of that
 
 An export lists every setting the version shows, sorted by ID, as
 `<ID><TAB><+|-><TAB># <title> (Category: <category>)`, and a new setting goes in switched off
-(`-`) in both configs until it is chosen on purpose. Without Windows to export on, the same
+(`-`) in both configs until it is chosen on purpose. The exception is a policy the app's own
+`.reg` files already set, in the same hive: an import applies `-` too, by deleting the policy, so
+such a setting goes in switched on (`+`), or ShutUp10 would undo what the app applied. An ID the
+file leaves out is not touched. A setting the engine limits to some editions of Windows
+(`SupportedEditions`) is not in these configs. Without Windows to export on, the same
 changes can be read from the file itself: it is a .NET single-file bundle, whose manifest at the
 end of the file lists `OOSU10.dll` (the English titles, in its `.resources`) and
 `OOSoftware.ShutUp10.Lib.Engine.dll` (the setting IDs, in its user strings), each stored
