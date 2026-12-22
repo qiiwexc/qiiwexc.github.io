@@ -1,7 +1,7 @@
 [
     {
         "name":  "SystemRescue",
-        "version":  "13.03",
+        "version":  "13.04",
         "source":  "GitLab",
         "opensPullRequest":  false,
         "mode":  "tags",
@@ -72,12 +72,12 @@
     },
     {
         "name":  "OOShutUp10",
-        "version":  "3.7.1143",
+        "version":  "3.8.1146",
         "source":  "URL",
         "opensPullRequest":  true,
         "url":  "https://www.oo-software.com/en/shutup10",
         "regex":  "Version:?\\s*(\\d+\\.\\d+\\.\\d+)",
-        "sha256":  "ea2790422aa81d62f22ae93e995c205d4d7a6ac9825877cf34ad4e65a8253ece"
+        "sha256":  "0e0b21f1fd5ffdece974f54c77095ed6a734ed7dcb79b191d250a86c8ee68482"
     },
     {
         "name":  "Windows",
