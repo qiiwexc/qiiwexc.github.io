@@ -491,6 +491,11 @@ Describe 'New-UnattendedFile with the real template' {
         $Content | Should -Match 'Set-MpPreference -'
         $Content | Should -Match 'powercfg /OverlaySetActive'
         $Content | Should -Match 'C:\\Windows\\Setup\\AppAssociations\.xml'
+        foreach ($ClassId in @('86ca1aa0-34aa-4e8b-a509-50c905bae2a2', '51668040-5e31-4023-bbe3-149163bd80f1')) {
+            # Once for the first sign-in, and once in each of the two copies of the personalization config
+            [Regex]::Matches($Content, "reg\.exe add `"HKCU\\Software\\Classes\\CLSID\\{$ClassId}\\InprocServer32`" /ve /f;").Count | Should -Be 1
+            [Regex]::Matches($Content, "\[HKEY_USERS\\DefaultUser\\Software\\Classes\\CLSID\\{$ClassId}\\InprocServer32\]", 'IgnoreCase').Count | Should -Be 2
+        }
         $Content | Should -Not -Match 'C:\\Windows\\Setup\\Scripts\\'
     }
 

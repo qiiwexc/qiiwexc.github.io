@@ -25,11 +25,19 @@ function New-UnattendedBase {
     </File>'
     )
 
+    # On Windows 11 with KB5132061 or later one key may not be enough for the classic context menu: the unattend
+    # generator writes only the first, so the second is added here
+    Set-Variable -Option Constant ContextMenuKey ([String]'reg.exe add "HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32" /ve /f;')
+    Set-Variable -Option Constant ContextMenuKeys ([String]"$ContextMenuKey
+    reg.exe add `"HKCU\Software\Classes\CLSID\{51668040-5e31-4023-bbe3-149163bd80f1}\InprocServer32`" /ve /f;"
+    )
+
     Set-Variable -Option Constant StringReplacementMap ([ordered]@{
             "`t"                                                       = '  '
             '</ExtractScript>'                                         = $ConfigFiles
             'C:\Windows\Setup\Scripts\'                                = 'C:\Windows\Setup\'
             'HideOnlineAccountScreens>false</HideOnlineAccountScreens' = 'HideOnlineAccountScreens>true</HideOnlineAccountScreens'
+            $ContextMenuKey                                            = $ContextMenuKeys
         }
     )
 

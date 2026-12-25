@@ -45,7 +45,9 @@ comment reproduces it. After regenerating it, set the Unattend Generator's `vers
 `resources/dependencies.json` to the commit in the template's `<Hash>`, which a test checks
 ([`dependency-update`](dependency-update.md#report-only-dependencies)), and run the tests:
 `New-UnattendedBase` fails if something it rewrites (such as the `RemovePackage.ps1` package
-list) is gone, and `New-UnattendedFile.Tests.ps1` builds the real template end to end.
+list) is gone, and `New-UnattendedFile.Tests.ps1` builds the real template end to end. A setting
+the generator has no option for goes into its URL as a custom script or into `New-UnattendedBase`,
+never into the template alone, where the next regeneration would drop it.
 
 ## The launcher
 
