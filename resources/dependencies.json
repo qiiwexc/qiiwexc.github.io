@@ -36,12 +36,12 @@
     },
     {
         "name":  "WinUtil",
-        "version":  "26.11.13",
+        "version":  "26.12.13",
         "source":  "GitHub",
         "opensPullRequest":  true,
         "mode":  "releases",
         "repository":  "ChrisTitusTech/winutil",
-        "sha256":  "e9d05a59d564b4fbb61fcfa1a594504a0f81e8d27c787119e72a99b57ddbe66d"
+        "sha256":  "3c79bce5c8ab8ee69594ca407173b8b402bba5f732ea354b11407a3fbde7e538"
     },
     {
         "name":  "Win11Debloat",
