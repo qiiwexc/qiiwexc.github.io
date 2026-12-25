@@ -11,7 +11,10 @@ BeforeAll {
 
     Set-Variable -Option Constant TestTemplateFileFilePath ([String]"$TestTemplatesPath\autounattend.xml")
 
-    Set-Variable -Option Constant TestTemplateFileContent ([String]"Windows Registry Editor Version 5.00`r`n`r`n<ExtractScript><HideOnlineAccountScreens>false</HideOnlineAccountScreens></ExtractScript>`n`t`t<File path=`"C:\Windows\Setup\Scripts\RemovePackage.ps1`">`n`$selectors = @(`n`t'Test1'`n`t'Test2'`n);`n`t`t</File>`n")
+    Set-Variable -Option Constant TestContextMenuKey ([String]'reg.exe add "HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32" /ve /f;')
+    Set-Variable -Option Constant TestSecondContextMenuKey ([String]'reg.exe add "HKCU\Software\Classes\CLSID\{51668040-5e31-4023-bbe3-149163bd80f1}\InprocServer32" /ve /f;')
+
+    Set-Variable -Option Constant TestTemplateFileContent ([String]"Windows Registry Editor Version 5.00`r`n`r`n<ExtractScript><HideOnlineAccountScreens>false</HideOnlineAccountScreens></ExtractScript>`n`t`t<File path=`"C:\Windows\Setup\Scripts\RemovePackage.ps1`">`n`$selectors = @(`n`t'Test1'`n`t'Test2'`n);`n`t`t</File>`n`t{`n`t`t$TestContextMenuKey`n`t};`n")
 }
 
 Describe 'New-UnattendedBase' {
@@ -52,10 +55,19 @@ Describe 'New-UnattendedBase' {
         }
     }
 
+    It 'Should add the second classic context menu key after the first' {
+        New-UnattendedBase $TestTemplatesPath $TestBaseFilePath
+
+        Should -Invoke Write-TextFile -Exactly 1 -ParameterFilter {
+            $Content.Replace("`r`n", "`n").Contains("  {`n    $TestContextMenuKey`n    $TestSecondContextMenuKey`n  };")
+        }
+    }
+
     It 'Should fail when the template no longer contains <Anchor>' -ForEach @(
         @{ Anchor = '</ExtractScript>' }
         @{ Anchor = 'C:\Windows\Setup\Scripts\' }
         @{ Anchor = 'HideOnlineAccountScreens>false</HideOnlineAccountScreens' }
+        @{ Anchor = 'reg.exe add "HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32" /ve /f;' }
     ) {
         Mock Read-TextFile { return $TestTemplateFileContent.Replace($Anchor, 'TEST_RENAMED') }
 

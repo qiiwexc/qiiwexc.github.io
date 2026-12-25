@@ -2,6 +2,10 @@
 [HKEY_CURRENT_USER\Software\Classes\CLSID\{86CA1AA0-34AA-4E8B-A509-50C905BAE2A2}\InprocServer32]
 @=""
 
+; Same for Windows 11 with KB5132061 or later, where the key above may not be enough on its own
+[HKEY_CURRENT_USER\Software\Classes\CLSID\{51668040-5E31-4023-BBE3-149163BD80F1}\InprocServer32]
+@=""
+
 [HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager]
 "ContentDeliveryAllowed"=dword:00000001
 "RotatingLockScreenEnabled"=dword:00000001
